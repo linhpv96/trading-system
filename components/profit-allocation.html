@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>02. Profit Allocation | TRADING SYSTEM</title>
 <link rel="stylesheet" href="../assets/css/common.css">
 <link rel="stylesheet" href="../assets/css/profit-allocation.css">
@@ -42,44 +42,44 @@
       </thead>
       <tbody>
         <tr class="allocation-primary-row">
-          <td>Reinvestment</td>
-          <td>
+          <td data-label="Allocation">Reinvestment</td>
+          <td data-label="Ratio">
             <select id="reinvestmentRatio" class="ratio-select" aria-label="Reinvestment Ratio">
               <option value="20">20%</option><option value="30">30%</option><option value="40" selected>40%</option><option value="50">50%</option><option value="60">60%</option><option value="70">70%</option><option value="80">80%</option>
             </select>
           </td>
-          <td id="allocationReinvestmentUsd">-</td>
-          <td>-</td>
+          <td data-label="Amount (USD)" id="allocationReinvestmentUsd">-</td>
+          <td data-label="Amount (VND)">-</td>
         </tr>
         <tr class="allocation-group-row">
-          <td>Cashout</td>
-          <td>
+          <td data-label="Allocation">Cashout</td>
+          <td data-label="Ratio">
             <select id="cashoutRatio" class="ratio-select" aria-label="Cashout Ratio" disabled>
               <option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60" selected>60%</option><option value="70">70%</option><option value="80">80%</option>
             </select>
           </td>
-          <td id="allocationCashoutUsd">-</td>
-          <td id="allocationCashoutVnd">-</td>
+          <td data-label="Amount (USD)" id="allocationCashoutUsd">-</td>
+          <td data-label="Amount (VND)" id="allocationCashoutVnd">-</td>
         </tr>
         <tr class="allocation-child-row">
-          <td><span class="allocation-child-label">Personal</span></td>
-          <td>
+          <td data-label="Allocation"><span class="allocation-child-label">Personal</span></td>
+          <td data-label="Ratio">
             <select id="personalRatio" class="ratio-select" aria-label="Personal Ratio">
               <option value="20">20%</option><option value="30" selected>30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70">70%</option><option value="80">80%</option>
             </select>
           </td>
-          <td id="allocationPersonalUsd">-</td>
-          <td id="allocationPersonalVnd">-</td>
+          <td data-label="Amount (USD)" id="allocationPersonalUsd">-</td>
+          <td data-label="Amount (VND)" id="allocationPersonalVnd">-</td>
         </tr>
         <tr class="allocation-child-row">
-          <td><span class="allocation-child-label">Wife</span></td>
-          <td>
+          <td data-label="Allocation"><span class="allocation-child-label">Wife</span></td>
+          <td data-label="Ratio">
             <select id="wifeRatio" class="ratio-select" aria-label="Wife Ratio" disabled>
               <option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70" selected>70%</option><option value="80">80%</option>
             </select>
           </td>
-          <td id="allocationWifeUsd">-</td>
-          <td id="allocationWifeVnd">-</td>
+          <td data-label="Amount (USD)" id="allocationWifeUsd">-</td>
+          <td data-label="Amount (VND)" id="allocationWifeVnd">-</td>
         </tr>
       </tbody>
     </table>
@@ -94,7 +94,7 @@
     <div class="result"><span>Total Personal Share (VND)</span><strong id="historyTotalPersonal">0</strong></div>
     <div class="result"><span>Total Wife Share (VND)</span><strong id="historyTotalWife">0</strong></div>
   </div>
-  <div class="table-wrapper">
+  <div class="table-wrapper allocation-history-wrapper">
     <table class="allocation-history-table">
       <thead><tr><th>DATE / TIME</th><th>REALIZED PROFIT (USD)</th><th>REINVESTMENT (USD)</th><th>CASHOUT (VND)</th><th>PERSONAL (VND)</th><th>WIFE (VND)</th></tr></thead>
       <tbody id="allocationHistoryBody"><tr><td colspan="6" class="muted">No allocation history.</td></tr></tbody>

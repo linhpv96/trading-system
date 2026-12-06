@@ -3,7 +3,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <title>03. Account Status | TRADING SYSTEM</title>
 <link href="../assets/css/common.css" rel="stylesheet"/>
 <link href="../assets/css/account-status.css" rel="stylesheet"/>
@@ -50,35 +50,35 @@
 <thead><tr><th>ACTION</th><th>POSITION</th><th>SYMBOL</th><th>SIDE</th><th>SIZE (USD)</th><th>ENTRY PRICE</th><th>MARK PRICE</th><th>QUANTITY</th><th>UNREALIZED PNL</th></tr></thead>
 <tbody>
 <tr data-position="1" data-mark-auto="false">
-<td><button class="secondary clear-position" data-clear="" type="button">Clear</button></td>
-<td class="position-label">Position 1</td>
-<td><select aria-label="Account 1 Position 1 Symbol" data-field="symbol"><option value="BTC" selected>BTC</option><option value="ETH">ETH</option></select></td>
-<td><select aria-label="Account 1 Position 1 Side" data-field="side"><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select></td>
-<td><input aria-label="Position size" data-field="size" min="0" placeholder="USD" step="500" type="number" value="1000"/></td>
-<td><input aria-label="Entry price" data-field="entry" min="0" placeholder="Entry" step="any" type="number"/></td>
-<td><input aria-label="Mark price" data-field="mark" min="0" placeholder="Mark" step="any" type="number"/></td>
-<td class="calculated" data-output="quantity">—</td>
-<td class="calculated" data-output="upnl">—</td>
+<td data-label="Action"><button class="secondary clear-position" data-clear="" type="button">Clear</button></td>
+<td data-label="Position" class="position-label">Position 1</td>
+<td data-label="Symbol"><select aria-label="Account 1 Position 1 Symbol" data-field="symbol"><option value="BTC" selected>BTC</option><option value="ETH">ETH</option></select></td>
+<td data-label="Side"><select aria-label="Account 1 Position 1 Side" data-field="side"><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select></td>
+<td data-label="Size (USD)"><input aria-label="Position size" data-field="size" min="0" placeholder="USD" step="500" type="number" value="1000"/></td>
+<td data-label="Entry Price"><input aria-label="Entry price" data-field="entry" min="0" placeholder="Entry" step="any" type="number"/></td>
+<td data-label="Mark Price"><input aria-label="Mark price" data-field="mark" min="0" placeholder="Mark" step="any" type="number"/></td>
+<td data-label="Quantity" class="calculated" data-output="quantity">—</td>
+<td data-label="Unrealized PnL (USD)" class="calculated" data-output="upnl">—</td>
 </tr><tr data-position="2" data-mark-auto="true" hidden>
-<td><button class="secondary clear-position" data-clear="" type="button">Clear</button></td>
-<td class="position-label">Position 2</td>
-<td><select aria-label="Account 1 Position 2 Symbol" data-field="symbol"><option value="BTC" selected>BTC</option><option value="ETH">ETH</option></select></td>
-<td><select aria-label="Account 1 Position 2 Side" data-field="side"><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select></td>
-<td><input aria-label="Position size" data-field="size" min="0" placeholder="USD" step="500" type="number" value="1000"/></td>
-<td><input aria-label="Entry price" data-field="entry" min="0" placeholder="Entry" step="any" type="number"/></td>
-<td><input aria-label="Mark price" data-field="mark" min="0" placeholder="Mark" step="any" type="number"/></td>
-<td class="calculated" data-output="quantity">—</td>
-<td class="calculated" data-output="upnl">—</td>
+<td data-label="Action"><button class="secondary clear-position" data-clear="" type="button">Clear</button></td>
+<td data-label="Position" class="position-label">Position 2</td>
+<td data-label="Symbol"><select aria-label="Account 1 Position 2 Symbol" data-field="symbol"><option value="BTC" selected>BTC</option><option value="ETH">ETH</option></select></td>
+<td data-label="Side"><select aria-label="Account 1 Position 2 Side" data-field="side"><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select></td>
+<td data-label="Size (USD)"><input aria-label="Position size" data-field="size" min="0" placeholder="USD" step="500" type="number" value="1000"/></td>
+<td data-label="Entry Price"><input aria-label="Entry price" data-field="entry" min="0" placeholder="Entry" step="any" type="number"/></td>
+<td data-label="Mark Price"><input aria-label="Mark price" data-field="mark" min="0" placeholder="Mark" step="any" type="number"/></td>
+<td data-label="Quantity" class="calculated" data-output="quantity">—</td>
+<td data-label="Unrealized PnL (USD)" class="calculated" data-output="upnl">—</td>
 </tr><tr data-position="3" data-mark-auto="true" hidden>
-<td><button class="secondary clear-position" data-clear="" type="button">Clear</button></td>
-<td class="position-label">Position 3</td>
-<td><select aria-label="Account 1 Position 3 Symbol" data-field="symbol"><option value="BTC" selected>BTC</option><option value="ETH">ETH</option></select></td>
-<td><select aria-label="Account 1 Position 3 Side" data-field="side"><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select></td>
-<td><input aria-label="Position size" data-field="size" min="0" placeholder="USD" step="500" type="number" value="1000"/></td>
-<td><input aria-label="Entry price" data-field="entry" min="0" placeholder="Entry" step="any" type="number"/></td>
-<td><input aria-label="Mark price" data-field="mark" min="0" placeholder="Mark" step="any" type="number"/></td>
-<td class="calculated" data-output="quantity">—</td>
-<td class="calculated" data-output="upnl">—</td>
+<td data-label="Action"><button class="secondary clear-position" data-clear="" type="button">Clear</button></td>
+<td data-label="Position" class="position-label">Position 3</td>
+<td data-label="Symbol"><select aria-label="Account 1 Position 3 Symbol" data-field="symbol"><option value="BTC" selected>BTC</option><option value="ETH">ETH</option></select></td>
+<td data-label="Side"><select aria-label="Account 1 Position 3 Side" data-field="side"><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select></td>
+<td data-label="Size (USD)"><input aria-label="Position size" data-field="size" min="0" placeholder="USD" step="500" type="number" value="1000"/></td>
+<td data-label="Entry Price"><input aria-label="Entry price" data-field="entry" min="0" placeholder="Entry" step="any" type="number"/></td>
+<td data-label="Mark Price"><input aria-label="Mark price" data-field="mark" min="0" placeholder="Mark" step="any" type="number"/></td>
+<td data-label="Quantity" class="calculated" data-output="quantity">—</td>
+<td data-label="Unrealized PnL (USD)" class="calculated" data-output="upnl">—</td>
 </tr>
 </tbody>
 </table>
@@ -131,35 +131,35 @@
 <thead><tr><th>ACTION</th><th>POSITION</th><th>SYMBOL</th><th>SIDE</th><th>SIZE (USD)</th><th>ENTRY PRICE</th><th>MARK PRICE</th><th>QUANTITY</th><th>UNREALIZED PNL</th></tr></thead>
 <tbody>
 <tr data-position="1" data-mark-auto="false">
-<td><button class="secondary clear-position" data-clear="" type="button">Clear</button></td>
-<td class="position-label">Position 1</td>
-<td><select aria-label="Account 2 Position 1 Symbol" data-field="symbol"><option value="BTC" selected>BTC</option><option value="ETH">ETH</option></select></td>
-<td><select aria-label="Account 2 Position 1 Side" data-field="side"><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select></td>
-<td><input aria-label="Position size" data-field="size" min="0" placeholder="USD" step="500" type="number" value="1000"/></td>
-<td><input aria-label="Entry price" data-field="entry" min="0" placeholder="Entry" step="any" type="number"/></td>
-<td><input aria-label="Mark price" data-field="mark" min="0" placeholder="Mark" step="any" type="number"/></td>
-<td class="calculated" data-output="quantity">—</td>
-<td class="calculated" data-output="upnl">—</td>
+<td data-label="Action"><button class="secondary clear-position" data-clear="" type="button">Clear</button></td>
+<td data-label="Position" class="position-label">Position 1</td>
+<td data-label="Symbol"><select aria-label="Account 2 Position 1 Symbol" data-field="symbol"><option value="BTC" selected>BTC</option><option value="ETH">ETH</option></select></td>
+<td data-label="Side"><select aria-label="Account 2 Position 1 Side" data-field="side"><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select></td>
+<td data-label="Size (USD)"><input aria-label="Position size" data-field="size" min="0" placeholder="USD" step="500" type="number" value="1000"/></td>
+<td data-label="Entry Price"><input aria-label="Entry price" data-field="entry" min="0" placeholder="Entry" step="any" type="number"/></td>
+<td data-label="Mark Price"><input aria-label="Mark price" data-field="mark" min="0" placeholder="Mark" step="any" type="number"/></td>
+<td data-label="Quantity" class="calculated" data-output="quantity">—</td>
+<td data-label="Unrealized PnL (USD)" class="calculated" data-output="upnl">—</td>
 </tr><tr data-position="2" data-mark-auto="true" hidden>
-<td><button class="secondary clear-position" data-clear="" type="button">Clear</button></td>
-<td class="position-label">Position 2</td>
-<td><select aria-label="Account 2 Position 2 Symbol" data-field="symbol"><option value="BTC" selected>BTC</option><option value="ETH">ETH</option></select></td>
-<td><select aria-label="Account 2 Position 2 Side" data-field="side"><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select></td>
-<td><input aria-label="Position size" data-field="size" min="0" placeholder="USD" step="500" type="number" value="1000"/></td>
-<td><input aria-label="Entry price" data-field="entry" min="0" placeholder="Entry" step="any" type="number"/></td>
-<td><input aria-label="Mark price" data-field="mark" min="0" placeholder="Mark" step="any" type="number"/></td>
-<td class="calculated" data-output="quantity">—</td>
-<td class="calculated" data-output="upnl">—</td>
+<td data-label="Action"><button class="secondary clear-position" data-clear="" type="button">Clear</button></td>
+<td data-label="Position" class="position-label">Position 2</td>
+<td data-label="Symbol"><select aria-label="Account 2 Position 2 Symbol" data-field="symbol"><option value="BTC" selected>BTC</option><option value="ETH">ETH</option></select></td>
+<td data-label="Side"><select aria-label="Account 2 Position 2 Side" data-field="side"><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select></td>
+<td data-label="Size (USD)"><input aria-label="Position size" data-field="size" min="0" placeholder="USD" step="500" type="number" value="1000"/></td>
+<td data-label="Entry Price"><input aria-label="Entry price" data-field="entry" min="0" placeholder="Entry" step="any" type="number"/></td>
+<td data-label="Mark Price"><input aria-label="Mark price" data-field="mark" min="0" placeholder="Mark" step="any" type="number"/></td>
+<td data-label="Quantity" class="calculated" data-output="quantity">—</td>
+<td data-label="Unrealized PnL (USD)" class="calculated" data-output="upnl">—</td>
 </tr><tr data-position="3" data-mark-auto="true" hidden>
-<td><button class="secondary clear-position" data-clear="" type="button">Clear</button></td>
-<td class="position-label">Position 3</td>
-<td><select aria-label="Account 2 Position 3 Symbol" data-field="symbol"><option value="BTC" selected>BTC</option><option value="ETH">ETH</option></select></td>
-<td><select aria-label="Account 2 Position 3 Side" data-field="side"><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select></td>
-<td><input aria-label="Position size" data-field="size" min="0" placeholder="USD" step="500" type="number" value="1000"/></td>
-<td><input aria-label="Entry price" data-field="entry" min="0" placeholder="Entry" step="any" type="number"/></td>
-<td><input aria-label="Mark price" data-field="mark" min="0" placeholder="Mark" step="any" type="number"/></td>
-<td class="calculated" data-output="quantity">—</td>
-<td class="calculated" data-output="upnl">—</td>
+<td data-label="Action"><button class="secondary clear-position" data-clear="" type="button">Clear</button></td>
+<td data-label="Position" class="position-label">Position 3</td>
+<td data-label="Symbol"><select aria-label="Account 2 Position 3 Symbol" data-field="symbol"><option value="BTC" selected>BTC</option><option value="ETH">ETH</option></select></td>
+<td data-label="Side"><select aria-label="Account 2 Position 3 Side" data-field="side"><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select></td>
+<td data-label="Size (USD)"><input aria-label="Position size" data-field="size" min="0" placeholder="USD" step="500" type="number" value="1000"/></td>
+<td data-label="Entry Price"><input aria-label="Entry price" data-field="entry" min="0" placeholder="Entry" step="any" type="number"/></td>
+<td data-label="Mark Price"><input aria-label="Mark price" data-field="mark" min="0" placeholder="Mark" step="any" type="number"/></td>
+<td data-label="Quantity" class="calculated" data-output="quantity">—</td>
+<td data-label="Unrealized PnL (USD)" class="calculated" data-output="upnl">—</td>
 </tr>
 </tbody>
 </table>

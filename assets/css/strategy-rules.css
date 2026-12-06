@@ -29,3 +29,34 @@
   .rule-card-wide { grid-column: auto; }
   .rule-formula-grid { grid-template-columns: 1fr; }
 }
+
+@media (max-width: 600px) {
+  .page-strategy-rules .section { padding: 10px !important; }
+  .page-strategy-rules .section > h2 { margin-bottom: 10px; }
+  .rules-grid { grid-template-columns: 1fr; gap: 8px; }
+  .rule-card { padding: 10px; }
+  .rule-card h3 { font-size: 12px; }
+  .rule-card li,
+  .rule-card p { font-size: 12px; line-height: 1.4; }
+  .rule-formula-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .rule-formula { padding: 8px; min-width: 0; }
+  .rule-formula strong { font-size: 11px; overflow-wrap: anywhere; }
+}
+
+
+/* v17: compact Strategy Rules cards for mobile. */
+@media (max-width: 600px) {
+  .page-strategy-rules .section { padding: 8px !important; }
+  .page-strategy-rules .section > h2 { font-size: 13px !important; margin-bottom: 8px; }
+  .rules-grid { gap: 6px; }
+  .rule-card { padding: 8px; border-radius: 6px; }
+  .rule-card h3 { font-size: 11px; margin-bottom: 5px; }
+  .rule-card li,
+  .rule-card p { font-size: 10px; line-height: 1.35; margin: 2px 0; }
+  .rule-card ul { padding-left: 15px; }
+  .rule-formula-grid { gap: 5px; }
+  .rule-formula { gap: 3px; padding: 6px; }
+  .rule-formula span { font-size: 9px; }
+  .rule-formula strong { font-size: 10px; }
+  .rule-card .rule-note { margin-top: 6px; padding: 6px 7px; }
+}

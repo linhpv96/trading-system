@@ -41,8 +41,9 @@
   const formatTimestamp = value => value ? new Date(value).toLocaleString() : '—';
   const field = (row, name) => row.querySelector(`[data-field="${name}"]`);
 
-  const historyCell = (row, value, className = '') => {
+  const historyCell = (row, value, label, className = '') => {
     const cell = document.createElement('td');
+    cell.dataset.label = label;
     if (className) cell.className = className;
     cell.textContent = value;
     row.appendChild(cell);
@@ -57,17 +58,17 @@
         const record = positionHistory[historyKey(accountId, positionNo)];
         const row = document.createElement('tr');
         if (!record) row.className = 'history-not-saved';
-        historyCell(row, `Account ${accountId}`);
-        historyCell(row, `Position ${positionNo}`);
-        historyCell(row, record?.symbol || '—');
-        historyCell(row, record?.side || '—');
-        historyCell(row, record ? fmtAlertMoney(record.size) : '—');
-        historyCell(row, record ? fmtQuantity(record.entry) : '—');
-        historyCell(row, record ? fmtQuantity(record.mark) : '—');
-        historyCell(row, record ? fmtQuantity(record.quantity) : '—');
-        historyCell(row, record ? `${record.upnl > 0 ? '+' : ''}${fmt(record.upnl)}` : '—',
+        historyCell(row, `Account ${accountId}`, 'Account');
+        historyCell(row, `Position ${positionNo}`, 'Position');
+        historyCell(row, record?.symbol || '—', 'Symbol');
+        historyCell(row, record?.side || '—', 'Side');
+        historyCell(row, record ? fmtAlertMoney(record.size) : '—', 'Size (USD)');
+        historyCell(row, record ? fmtQuantity(record.entry) : '—', 'Entry Price');
+        historyCell(row, record ? fmtQuantity(record.mark) : '—', 'Mark Price');
+        historyCell(row, record ? fmtQuantity(record.quantity) : '—', 'Quantity');
+        historyCell(row, record ? `${record.upnl > 0 ? '+' : ''}${fmt(record.upnl)}` : '—', 'Unrealized PnL (USD)',
           record && record.upnl > 0 ? 'positive' : record && record.upnl < 0 ? 'negative' : '');
-        historyCell(row, record ? formatTimestamp(record.savedAt) : 'Not saved');
+        historyCell(row, record ? formatTimestamp(record.savedAt) : 'Not saved', 'Last Updated');
         body.appendChild(row);
       });
     });

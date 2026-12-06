@@ -30,3 +30,137 @@ body.page-profit-allocation .ratio-select { font-size: 10px; }
   .allocation-input-grid { grid-template-columns: minmax(0, 1fr); max-width: 100%; }
   .ratio-select { width: 82px; }
 }
+
+/* Responsive Profit Allocation cards for narrow portrait screens. */
+@media (max-width: 600px) {
+  .page-profit-allocation .allocation-input-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    max-width: 100%;
+    margin-top: 10px !important;
+  }
+  .page-profit-allocation .allocation-input-grid label { min-height: 26px; line-height: 1.25; }
+  .page-profit-allocation .allocation-input-grid input { padding: 7px 6px; }
+  .page-profit-allocation .allocation-table-wrapper { overflow: visible; margin-top: 10px; }
+  .page-profit-allocation .allocation-table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .page-profit-allocation .allocation-table thead { display: none; }
+  .page-profit-allocation .allocation-table tbody { display: grid; gap: 8px; }
+  .page-profit-allocation .allocation-table tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    padding: 9px;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    background: #fff;
+  }
+  .page-profit-allocation .allocation-table td {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: auto;
+    height: auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    text-align: center;
+    white-space: normal;
+    font-size: 12px;
+  }
+  .page-profit-allocation .allocation-table td::before {
+    content: attr(data-label);
+    color: #64748b;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+  .page-profit-allocation .allocation-table td:first-child {
+    grid-column: 1 / -1;
+    align-items: flex-start;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+    font-size: 13px;
+  }
+  .page-profit-allocation .allocation-table td:first-child::before { content: none; }
+  .page-profit-allocation .allocation-table td select.ratio-select {
+    width: 100%;
+    max-width: 82px;
+    min-height: 34px;
+    padding: 5px 4px;
+    font-size: 10px !important;
+  }
+  .page-profit-allocation .allocation-table .allocation-child-row td:first-child { padding-left: 8px; }
+  .page-profit-allocation .allocation-history-heading { margin-top: 14px; }
+  .page-profit-allocation .allocation-history-heading h3 { font-size: 13px !important; }
+  .page-profit-allocation .result-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .page-profit-allocation .result { padding: 8px; }
+  .page-profit-allocation .result span { font-size: 10px; }
+  .page-profit-allocation .result strong { font-size: 13px; }
+  .page-profit-allocation .allocation-history-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .page-profit-allocation .allocation-history-table { min-width: 760px; }
+  .page-profit-allocation .allocation-history-table th,
+  .page-profit-allocation .allocation-history-table td { padding: 7px 6px; font-size: 10px; }
+}
+
+
+/* v17: compact Profit Allocation controls for mobile. */
+@media (max-width: 600px) {
+  .page-profit-allocation .allocation-input-grid { gap: 6px; }
+  .page-profit-allocation .allocation-input-grid label { min-height: 22px; font-size: 9px !important; }
+  .page-profit-allocation .allocation-input-grid input {
+    min-height: 32px;
+    padding: 5px 6px;
+    font-size: 13px !important;
+  }
+  .page-profit-allocation .allocation-table tbody { gap: 6px; }
+  .page-profit-allocation .allocation-table tr { gap: 5px; padding: 7px; border-radius: 6px; }
+  .page-profit-allocation .allocation-table td { gap: 3px; font-size: 11px; }
+  .page-profit-allocation .allocation-table td::before { font-size: 8px; }
+  .page-profit-allocation .allocation-table td:first-child { padding-bottom: 4px; font-size: 11px; }
+  .page-profit-allocation .allocation-table td select.ratio-select {
+    width: 100%;
+    max-width: 72px;
+    min-height: 29px;
+    padding: 4px 3px;
+    font-size: 9px !important;
+  }
+  .page-profit-allocation .allocation-history-heading { margin-top: 10px; }
+  .page-profit-allocation .allocation-history-heading h3 { font-size: 11px !important; }
+  .page-profit-allocation .result-grid { gap: 6px; }
+  .page-profit-allocation .result { padding: 7px; }
+  .page-profit-allocation .result span { font-size: 9px; }
+  .page-profit-allocation .result strong { font-size: 12px; }
+  .page-profit-allocation .allocation-history-table th,
+  .page-profit-allocation .allocation-history-table td { padding: 5px 4px; font-size: 9px; }
+}
+
+/* v19: refine the Cashout card spacing on narrow mobile screens. */
+@media (max-width: 600px) {
+  .page-profit-allocation .allocation-table .allocation-group-row {
+    padding: 8px 9px;
+    background: #f8fafc;
+  }
+  .page-profit-allocation .allocation-table .allocation-group-row td {
+    box-shadow: none;
+  }
+  .page-profit-allocation .allocation-table .allocation-group-row td:first-child {
+    padding-left: 4px;
+    padding-right: 2px;
+    margin: 0;
+    border-bottom-color: #dbe3ec;
+  }
+  .page-profit-allocation .allocation-table .allocation-group-row td:not(:first-child) {
+    padding-top: 1px;
+  }
+}

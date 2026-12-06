@@ -86,3 +86,13 @@ BTC-Trading-System/
 ## Profit Allocation v16
 - Reduced the font size of all Reinvestment, Cashout, Personal and Wife Ratio SelectBoxes to 10px.
 - Kept the existing SelectBox width and touch padding; no calculation or ratio behavior changed.
+
+
+## Responsive UI v17
+- Added iPhone portrait responsive layouts across all four tabs.
+- Navigation tabs remain on one horizontally scrollable row.
+- Entry Management tables and Account Status Position Management / Position History transform into labelled cards on mobile.
+- Profit Allocation rows transform into compact cards; Ratio SelectBox font remains 10px.
+- Account Summary remains one horizontal, scrollable row.
+- Added iOS safe-area support and mobile-friendly form control sizing.
+- Desktop layouts and existing JavaScript calculations / LocalStorage logic are retained.

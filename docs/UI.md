@@ -177,3 +177,17 @@ DCA % được xác định dựa trên BTC Price tại Entry thực tế của 
 - If no matching History record exists, defaults are BTC, LONG and 1,000 USD; Entry Price and Mark Price remain empty.
 - When Max Positions increases, newly revealed Position rows are re-hydrated from their matching History records; missing records use the same defaults.
 - The five Account Summary metrics are displayed in one horizontal row. Each metric keeps its label and value on a single line; narrow screens use horizontal scrolling instead of wrapping into multiple rows.
+
+
+## Responsive UI – Mobile Portrait (v17)
+- Target device: iPhone 12 Pro Max portrait, approximately 428 CSS px wide; responsive breakpoint is 600px.
+- All four tabs use a horizontally scrollable, single-row navigation bar. The page itself must not overflow horizontally.
+- Use `viewport-fit=cover` and CSS safe-area insets for iOS devices.
+- On mobile, Trading Settings and Account configuration use two-column grids.
+- Entry Management Account Management and PnL tables transform into stacked cards with field labels; desktop tables remain unchanged.
+- Profit Allocation inputs remain side by side where space permits. The four Allocation rows transform into individual compact cards; the Ratio SelectBoxes retain 10px text. Allocation History remains a horizontally scrollable table.
+- Account Status Position Management rows transform into Position cards with two-column fields. Account Summary remains a single horizontal row and can be scrolled horizontally.
+- Account Status Position History transforms from the 6-row table into six compact cards with field labels.
+- Strategy Rules uses a single-column card layout; formula pairs remain side by side when readable.
+- Mobile form controls use a larger text size for number/text inputs to avoid iOS Safari focus zoom; SelectBox labels and compact Ratio controls retain their smaller presentation.
+- Desktop layouts and calculation / History behavior are unchanged.
