@@ -1,0 +1,31 @@
+/* Profit Allocation page layout and ratio controls. */
+.allocation-input-grid {
+  grid-template-columns: repeat(2, minmax(210px, 250px));
+  max-width: 530px;
+  gap: 10px 14px;
+}
+.allocation-input-grid .field { min-width: 0; }
+.allocation-input-grid input { width: 100%; }
+.allocation-table-wrapper { margin-top: 14px; }
+.allocation-table { max-width: 900px; }
+.allocation-table th { text-align: center; }
+.allocation-table td {
+  vertical-align: middle;
+  height: 46px;
+  box-sizing: border-box;
+  padding: 8px 10px;
+}
+.allocation-table td:first-child { text-align: left; font-weight: 600; }
+.allocation-table .allocation-primary-row td,
+.allocation-table .allocation-group-row td { background: #f8fafc; }
+.allocation-table .allocation-group-row td { box-shadow: inset 0 2px #cbd5e1; }
+.allocation-table .allocation-child-row td:first-child { padding-left: 28px; color: #475569; font-weight: 500; }
+.allocation-child-label::before { content: "↳ "; color: #94a3b8; }
+.ratio-select { width: 92px; max-width: 100%; padding: 6px 8px; font-size: 10px; text-align: center; }
+.ratio-select:disabled { opacity: 1; color: #475569; background: #f1f5f9; cursor: not-allowed; }
+.allocation-history-heading { margin-top: 18px; }
+.allocation-history-table { min-width: 850px; }
+@media(max-width: 750px) {
+  .allocation-input-grid { grid-template-columns: minmax(0, 1fr); max-width: 100%; }
+  .ratio-select { width: 82px; }
+}

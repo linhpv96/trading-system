@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+
+<html lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>03. Account Status | TRADING SYSTEM</title>
+<link href="../assets/css/common.css" rel="stylesheet"/>
+<link href="../assets/css/account-status.css" rel="stylesheet"/>
+</head>
+<body class="page-account-status">
+<div class="container">
+<header><h1>TRADING SYSTEM</h1></header>
+<nav aria-label="Main navigation" class="page-tabs">
+<a href="entry-management.html">01. Entry Management</a>
+<a href="profit-allocation.html">02. Profit Allocation</a>
+<a href="account-status.html">03. Account Status</a>
+<a href="strategy-rules.html">04. Strategy Rules</a>
+</nav>
+<main id="accountsContainer">
+<section class="section account-panel" data-account="1">
+<div class="account-heading">
+  <div class="account-heading-main"><h2>ACCOUNT 1</h2></div>
+</div>
+<div class="account-config-grid">
+  <div class="field">
+    <label for="balance-1">Balance (USD)</label>
+    <input data-balance="" id="balance-1" min="0" placeholder="Balance" step="500" type="number" value="1000"/>
+  </div>
+  <div class="field">
+    <label for="leverage-1">Margin Leverage</label>
+    <input data-account-leverage="" id="leverage-1" min="1" placeholder="3" step="1" type="number" value="3"/>
+  </div>
+  <div class="field">
+    <label for="max-volume-1">Max Volume (USD)</label>
+    <input data-max-volume="" id="max-volume-1" type="number" value="3000" disabled/>
+  </div>
+  <div class="field">
+    <label for="max-positions-1">Max Positions</label>
+    <select data-max-positions="" id="max-positions-1">
+      <option value="1" selected>1</option>
+      <option value="2">2</option>
+      <option value="3">3</option>
+    </select>
+  </div>
+</div>
+<div class="subsection-heading position-management-heading"><h3>Position Management</h3><button class="primary save-history-button" data-save-history type="button">Save to History</button></div>
+<div class="table-wrapper position-table-wrapper">
+<table class="position-table">
+<thead><tr><th>ACTION</th><th>POSITION</th><th>SYMBOL</th><th>SIDE</th><th>SIZE (USD)</th><th>ENTRY PRICE</th><th>MARK PRICE</th><th>QUANTITY</th><th>UNREALIZED PNL</th></tr></thead>
+<tbody>
+<tr data-position="1" data-mark-auto="false">
+<td><button class="secondary clear-position" data-clear="" type="button">Clear</button></td>
+<td class="position-label">Position 1</td>
+<td><select aria-label="Account 1 Position 1 Symbol" data-field="symbol"><option value="BTC" selected>BTC</option><option value="ETH">ETH</option></select></td>
+<td><select aria-label="Account 1 Position 1 Side" data-field="side"><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select></td>
+<td><input aria-label="Position size" data-field="size" min="0" placeholder="USD" step="500" type="number" value="1000"/></td>
+<td><input aria-label="Entry price" data-field="entry" min="0" placeholder="Entry" step="any" type="number"/></td>
+<td><input aria-label="Mark price" data-field="mark" min="0" placeholder="Mark" step="any" type="number"/></td>
+<td class="calculated" data-output="quantity">—</td>
+<td class="calculated" data-output="upnl">—</td>
+</tr><tr data-position="2" data-mark-auto="true" hidden>
+<td><button class="secondary clear-position" data-clear="" type="button">Clear</button></td>
+<td class="position-label">Position 2</td>
+<td><select aria-label="Account 1 Position 2 Symbol" data-field="symbol"><option value="BTC" selected>BTC</option><option value="ETH">ETH</option></select></td>
+<td><select aria-label="Account 1 Position 2 Side" data-field="side"><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select></td>
+<td><input aria-label="Position size" data-field="size" min="0" placeholder="USD" step="500" type="number" value="1000"/></td>
+<td><input aria-label="Entry price" data-field="entry" min="0" placeholder="Entry" step="any" type="number"/></td>
+<td><input aria-label="Mark price" data-field="mark" min="0" placeholder="Mark" step="any" type="number"/></td>
+<td class="calculated" data-output="quantity">—</td>
+<td class="calculated" data-output="upnl">—</td>
+</tr><tr data-position="3" data-mark-auto="true" hidden>
+<td><button class="secondary clear-position" data-clear="" type="button">Clear</button></td>
+<td class="position-label">Position 3</td>
+<td><select aria-label="Account 1 Position 3 Symbol" data-field="symbol"><option value="BTC" selected>BTC</option><option value="ETH">ETH</option></select></td>
+<td><select aria-label="Account 1 Position 3 Side" data-field="side"><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select></td>
+<td><input aria-label="Position size" data-field="size" min="0" placeholder="USD" step="500" type="number" value="1000"/></td>
+<td><input aria-label="Entry price" data-field="entry" min="0" placeholder="Entry" step="any" type="number"/></td>
+<td><input aria-label="Mark price" data-field="mark" min="0" placeholder="Mark" step="any" type="number"/></td>
+<td class="calculated" data-output="quantity">—</td>
+<td class="calculated" data-output="upnl">—</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="margin-alert" data-margin-alert role="alert" aria-live="assertive" hidden>
+  <span class="margin-alert-icon" aria-hidden="true">!</span>
+  <div class="margin-alert-content">
+    <strong>MARGIN LIMIT EXCEEDED</strong>
+    <p>Total Position Volume ($<span data-total-volume>0</span> USD) exceeds Maximum Allowed Volume ($<span data-allowed-volume>0</span> USD).</p>
+  </div>
+</div>
+<div class="summary-grid">
+  <div class="summary-card"><span>Total Position Value (USD):</span><strong data-summary="positionValue">0.00</strong></div>
+  <div class="summary-card"><span>Total Initial Margin (USD):</span><strong data-summary="initialMargin">0.00</strong></div>
+  <div class="summary-card"><span>Total Unrealized PnL (USD):</span><strong data-summary="upnl">0.00</strong></div>
+  <div class="summary-card"><span>Account Equity (USD):</span><strong data-summary="equity">—</strong></div>
+  <div class="summary-card"><span>Account Leverage:</span><strong data-summary="accountLeverage">—</strong></div>
+
+</div>
+</section>
+<section class="section account-panel" data-account="2">
+<div class="account-heading">
+  <div class="account-heading-main"><h2>ACCOUNT 2</h2></div>
+</div>
+<div class="account-config-grid">
+  <div class="field">
+    <label for="balance-2">Balance (USD)</label>
+    <input data-balance="" id="balance-2" min="0" placeholder="Balance" step="500" type="number" value="1000"/>
+  </div>
+  <div class="field">
+    <label for="leverage-2">Margin Leverage</label>
+    <input data-account-leverage="" id="leverage-2" min="1" placeholder="3" step="1" type="number" value="3"/>
+  </div>
+  <div class="field">
+    <label for="max-volume-2">Max Volume (USD)</label>
+    <input data-max-volume="" id="max-volume-2" type="number" value="3000" disabled/>
+  </div>
+  <div class="field">
+    <label for="max-positions-2">Max Positions</label>
+    <select data-max-positions="" id="max-positions-2">
+      <option value="1" selected>1</option>
+      <option value="2">2</option>
+      <option value="3">3</option>
+    </select>
+  </div>
+</div>
+<div class="subsection-heading position-management-heading"><h3>Position Management</h3><button class="primary save-history-button" data-save-history type="button">Save to History</button></div>
+<div class="table-wrapper position-table-wrapper">
+<table class="position-table">
+<thead><tr><th>ACTION</th><th>POSITION</th><th>SYMBOL</th><th>SIDE</th><th>SIZE (USD)</th><th>ENTRY PRICE</th><th>MARK PRICE</th><th>QUANTITY</th><th>UNREALIZED PNL</th></tr></thead>
+<tbody>
+<tr data-position="1" data-mark-auto="false">
+<td><button class="secondary clear-position" data-clear="" type="button">Clear</button></td>
+<td class="position-label">Position 1</td>
+<td><select aria-label="Account 2 Position 1 Symbol" data-field="symbol"><option value="BTC" selected>BTC</option><option value="ETH">ETH</option></select></td>
+<td><select aria-label="Account 2 Position 1 Side" data-field="side"><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select></td>
+<td><input aria-label="Position size" data-field="size" min="0" placeholder="USD" step="500" type="number" value="1000"/></td>
+<td><input aria-label="Entry price" data-field="entry" min="0" placeholder="Entry" step="any" type="number"/></td>
+<td><input aria-label="Mark price" data-field="mark" min="0" placeholder="Mark" step="any" type="number"/></td>
+<td class="calculated" data-output="quantity">—</td>
+<td class="calculated" data-output="upnl">—</td>
+</tr><tr data-position="2" data-mark-auto="true" hidden>
+<td><button class="secondary clear-position" data-clear="" type="button">Clear</button></td>
+<td class="position-label">Position 2</td>
+<td><select aria-label="Account 2 Position 2 Symbol" data-field="symbol"><option value="BTC" selected>BTC</option><option value="ETH">ETH</option></select></td>
+<td><select aria-label="Account 2 Position 2 Side" data-field="side"><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select></td>
+<td><input aria-label="Position size" data-field="size" min="0" placeholder="USD" step="500" type="number" value="1000"/></td>
+<td><input aria-label="Entry price" data-field="entry" min="0" placeholder="Entry" step="any" type="number"/></td>
+<td><input aria-label="Mark price" data-field="mark" min="0" placeholder="Mark" step="any" type="number"/></td>
+<td class="calculated" data-output="quantity">—</td>
+<td class="calculated" data-output="upnl">—</td>
+</tr><tr data-position="3" data-mark-auto="true" hidden>
+<td><button class="secondary clear-position" data-clear="" type="button">Clear</button></td>
+<td class="position-label">Position 3</td>
+<td><select aria-label="Account 2 Position 3 Symbol" data-field="symbol"><option value="BTC" selected>BTC</option><option value="ETH">ETH</option></select></td>
+<td><select aria-label="Account 2 Position 3 Side" data-field="side"><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select></td>
+<td><input aria-label="Position size" data-field="size" min="0" placeholder="USD" step="500" type="number" value="1000"/></td>
+<td><input aria-label="Entry price" data-field="entry" min="0" placeholder="Entry" step="any" type="number"/></td>
+<td><input aria-label="Mark price" data-field="mark" min="0" placeholder="Mark" step="any" type="number"/></td>
+<td class="calculated" data-output="quantity">—</td>
+<td class="calculated" data-output="upnl">—</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="margin-alert" data-margin-alert role="alert" aria-live="assertive" hidden>
+  <span class="margin-alert-icon" aria-hidden="true">!</span>
+  <div class="margin-alert-content">
+    <strong>MARGIN LIMIT EXCEEDED</strong>
+    <p>Total Position Volume ($<span data-total-volume>0</span> USD) exceeds Maximum Allowed Volume ($<span data-allowed-volume>0</span> USD).</p>
+  </div>
+</div>
+<div class="summary-grid">
+  <div class="summary-card"><span>Total Position Value (USD):</span><strong data-summary="positionValue">0.00</strong></div>
+  <div class="summary-card"><span>Total Initial Margin (USD):</span><strong data-summary="initialMargin">0.00</strong></div>
+  <div class="summary-card"><span>Total Unrealized PnL (USD):</span><strong data-summary="upnl">0.00</strong></div>
+  <div class="summary-card"><span>Account Equity (USD):</span><strong data-summary="equity">—</strong></div>
+  <div class="summary-card"><span>Account Leverage:</span><strong data-summary="accountLeverage">—</strong></div>
+
+</div>
+</section>
+</main>
+<section class="section position-history-section" aria-labelledby="position-history-title">
+  <div class="subsection-heading history-heading">
+    <div><h2 id="position-history-title">Position History</h2><p class="history-description">Latest saved data for all Positions in Account 1 and Account 2.</p></div>
+    <button class="secondary clear-history-button" data-clear-history type="button">Clear History</button>
+  </div>
+  <p class="history-feedback" data-history-feedback aria-live="polite" hidden></p>
+  <div class="table-wrapper history-table-wrapper">
+    <table class="history-table">
+      <thead><tr><th>ACCOUNT</th><th>POSITION</th><th>SYMBOL</th><th>SIDE</th><th>SIZE (USD)</th><th>ENTRY PRICE</th><th>MARK PRICE</th><th>QUANTITY</th><th>UNREALIZED PNL (USD)</th><th>LAST UPDATED</th></tr></thead>
+      <tbody data-history-body></tbody>
+    </table>
+  </div>
+</section>
+<div class="page-footer-note">Mark Price last updated: <strong id="lastUpdated">Not updated</strong> <span>· Position History is saved in this browser; current Position inputs are temporary.</span></div>
+</div>
+<script defer="" src="../assets/js/navigation.js"></script>
+<script defer="" src="../assets/js/account-status.js"></script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>04. Strategy Rules | TRADING SYSTEM</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<link rel="stylesheet" href="../assets/css/strategy-rules.css">
+</head>
+<body class="page-strategy-rules">
+<div class="container">
+<header>
+  <h1>TRADING SYSTEM</h1>
+  
+</header>
+<nav class="page-tabs" aria-label="Main navigation">
+  <a href="entry-management.html">01. Entry Management</a>
+  <a href="profit-allocation.html">02. Profit Allocation</a>
+  <a href="account-status.html">03. Account Status</a>
+  <a href="strategy-rules.html">04. Strategy Rules</a>
+</nav>
+<section class="section">
+  <h2>04. STRATEGY RULES</h2>
+  <div class="rules-grid">
+    <article class="rule-card">
+      <h3>1. Overview</h3>
+      <ul>
+        <li><span>Sàn giao dịch:</span> OKX</li>
+        <li><span>Tài sản:</span> BTC</li>
+        <li><span>Hướng giao dịch:</span> LONG / SHORT</li>
+        <li><span>Đòn bẩy:</span> 3x</li>
+        <li><span>Số lượng:</span> 4 Accounts, tối đa 4 lần Entry trong một Campaign</li>
+      </ul>
+    </article>
+
+    <article class="rule-card">
+      <h3>2. Account Structure & Volume</h3>
+      <ul>
+        <li><span>Account 1:</span> Entry ban đầu.</li>
+        <li><span>Account 2:</span> DCA lần 1.</li>
+        <li><span>Account 3:</span> DCA lần 2.</li>
+        <li><span>Account 4:</span> DCA lần 3.</li>
+        <li>Mỗi Account quản lý Entry Price, Volume, PnL và Take Profit riêng.</li>
+      </ul>
+      <div class="rule-formula">
+        <span>Volume mỗi Account</span>
+        <strong>Balance × Leverage ÷ 4</strong>
+      </div>
+      <p>Volume là giá trị vị thế tính bằng USD, không phải số lượng BTC. Các Account có Volume mặc định bằng nhau.</p>
+    </article>
+
+    <article class="rule-card rule-card-wide">
+      <h3>3. DCA Rules</h3>
+      <ul>
+        <li>DCA được tính dựa trên Entry Price thực tế gần nhất đã được xác nhận.</li>
+        <li>DCA Deviation có thể cấu hình; mặc định 5% và dùng chung cho các Account.</li>
+        <li>Chỉ xác nhận Entry tiếp theo khi Entry Price nhập vào đạt ngưỡng DCA và ngày Entry thỏa mãn khoảng cách tối thiểu.</li>
+        <li>Khoảng cách tối thiểu giữa hai lần Entry: 3 ngày lịch. Mốc thời gian được tính lại sau mỗi Entry thực tế.</li>
+      </ul>
+      <div class="rule-formula-grid">
+        <div class="rule-formula">
+          <span>LONG</span>
+          <strong>DCA Price = Entry trước × (1 − DCA%)</strong>
+        </div>
+        <div class="rule-formula">
+          <span>SHORT</span>
+          <strong>DCA Price = Entry trước × (1 + DCA%)</strong>
+        </div>
+      </div>
+      <p class="rule-note">Nếu giá đạt DCA trước khi đủ thời gian, tiếp tục chờ đủ 3 ngày. Nếu đã đủ thời gian nhưng giá chưa đạt DCA, tiếp tục chờ giá.</p>
+    </article>
+
+    <article class="rule-card">
+      <h3>4. Take Profit (TP)</h3>
+      <ul>
+        <li>TP được quản lý độc lập cho từng Account, không dùng giá trung bình của toàn Campaign.</li>
+        <li><span>TP1:</span> Giá tăng 5% so với giá vốn, đóng 70% vị thế.</li>
+        <li><span>TP2:</span> Giá tăng thêm 5% từ TP1, đóng 30% vị thế còn lại.</li>
+        <li>TP2 tương đương mức tăng 10.25% so với giá vốn ban đầu.</li>
+        <li>Sau Buy Back, tính lại giá vốn trung bình và thiết lập lại TP1/TP2.</li>
+      </ul>
+    </article>
+
+    <article class="rule-card">
+      <h3>5. Partial Stop Loss</h3>
+      <ul>
+        <li>Chỉ áp dụng cho Account 1.</li>
+        <li>Khi PnL của Account 1 đạt −100 USD, đóng 50% khối lượng ban đầu.</li>
+        <li>Giữ lại 50% vị thế còn lại để tiếp tục theo dõi.</li>
+        <li>Không tự động đóng toàn bộ vị thế còn lại.</li>
+      </ul>
+    </article>
+
+    <article class="rule-card">
+      <h3>6. Buy Back</h3>
+      <ul>
+        <li>Khi BTC giảm về Entry Price thực tế của Account 4, thực hiện Buy Back cho Account 1.</li>
+        <li>Khối lượng Buy Back = 2 × khối lượng 50% còn lại của Account 1.</li>
+        <li>Buy Back thuộc Account 1, không tạo Account mới và không được tính là Entry thứ 5.</li>
+        <li>Sau Buy Back, tính lại giá vốn trung bình và thiết lập lại TP1/TP2.</li>
+      </ul>
+    </article>
+
+    <article class="rule-card">
+      <h3>7. Margin Management</h3>
+      <ul>
+        <li>Sử dụng đòn bẩy 3x và Hard Margin Limit.</li>
+        <li>Kiểm tra tổng Margin trước khi mở thêm Entry hoặc thực hiện Buy Back.</li>
+        <li>Không mở hoặc tăng vị thế nếu giao dịch khiến tổng Margin vượt Hard Margin Limit.</li>
+        <li>Kiểm soát tổng mức độ sử dụng vốn của toàn bộ Campaign.</li>
+      </ul>
+    </article>
+
+    <article class="rule-card">
+      <h3>8. Parameters to Be Finalized</h3>
+      <ul>
+        <li>Mức Stop Loss cuối cùng cho Account 1 sau Partial Stop Loss.</li>
+        <li>Maximum Loss cho toàn bộ Campaign.</li>
+        <li>Giới hạn Margin tổng và cách phân bổ cho từng Account.</li>
+        <li>Giá tham chiếu DCA: Mark Price hay giá đóng cửa nến 4H.</li>
+        <li>Điều kiện kết thúc Campaign và bắt đầu Campaign mới.</li>
+      </ul>
+    </article>
+  </div>
+</section>
+</div>
+
+<script src="../assets/js/navigation.js" defer></script>
+</body>
+</html>

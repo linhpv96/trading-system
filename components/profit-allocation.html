@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>02. Profit Allocation | TRADING SYSTEM</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<link rel="stylesheet" href="../assets/css/profit-allocation.css">
+</head>
+<body class="page-profit-allocation">
+<div class="container">
+<header>
+  <h1>TRADING SYSTEM</h1>
+</header>
+<nav class="page-tabs" aria-label="Main navigation">
+  <a href="entry-management.html">01. Entry Management</a>
+  <a href="profit-allocation.html">02. Profit Allocation</a>
+  <a href="account-status.html">03. Account Status</a>
+  <a href="strategy-rules.html">04. Strategy Rules</a>
+</nav>
+<section class="section" id="profitAllocationSection">
+  <div class="section-title-row">
+    <h2>02. PROFIT ALLOCATION</h2>
+    <button type="button" id="saveAllocationButton" class="success-btn" onclick="calculateAllocation()">Save to History</button>
+  </div>
+  <div class="grid allocation-input-grid" style="margin-top:14px">
+    <div class="field">
+      <label for="availableProfit">Realized Profit (USD)</label>
+      <input type="number" id="availableProfit" min="0" step="any" aria-describedby="availableProfitError">
+      <div class="field-error" id="availableProfitError"></div>
+    </div>
+    <div class="field">
+      <label for="exchangeRate">Exchange Rate (VND / USD)</label>
+      <input type="number" id="exchangeRate" min="0" step="100" value="26500" aria-describedby="exchangeRateError">
+      <div class="field-error" id="exchangeRateError"></div>
+    </div>
+  </div>
+  <div class="table-wrapper allocation-table-wrapper">
+    <table class="allocation-table">
+      <thead>
+        <tr><th>ALLOCATION</th><th>RATIO</th><th>AMOUNT (USD)</th><th>AMOUNT (VND)</th></tr>
+      </thead>
+      <tbody>
+        <tr class="allocation-primary-row">
+          <td>Reinvestment</td>
+          <td>
+            <select id="reinvestmentRatio" class="ratio-select" aria-label="Reinvestment Ratio">
+              <option value="20">20%</option><option value="30">30%</option><option value="40" selected>40%</option><option value="50">50%</option><option value="60">60%</option><option value="70">70%</option><option value="80">80%</option>
+            </select>
+          </td>
+          <td id="allocationReinvestmentUsd">-</td>
+          <td>-</td>
+        </tr>
+        <tr class="allocation-group-row">
+          <td>Cashout</td>
+          <td>
+            <select id="cashoutRatio" class="ratio-select" aria-label="Cashout Ratio" disabled>
+              <option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60" selected>60%</option><option value="70">70%</option><option value="80">80%</option>
+            </select>
+          </td>
+          <td id="allocationCashoutUsd">-</td>
+          <td id="allocationCashoutVnd">-</td>
+        </tr>
+        <tr class="allocation-child-row">
+          <td><span class="allocation-child-label">Personal</span></td>
+          <td>
+            <select id="personalRatio" class="ratio-select" aria-label="Personal Ratio">
+              <option value="20">20%</option><option value="30" selected>30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70">70%</option><option value="80">80%</option>
+            </select>
+          </td>
+          <td id="allocationPersonalUsd">-</td>
+          <td id="allocationPersonalVnd">-</td>
+        </tr>
+        <tr class="allocation-child-row">
+          <td><span class="allocation-child-label">Wife</span></td>
+          <td>
+            <select id="wifeRatio" class="ratio-select" aria-label="Wife Ratio" disabled>
+              <option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70" selected>70%</option><option value="80">80%</option>
+            </select>
+          </td>
+          <td id="allocationWifeUsd">-</td>
+          <td id="allocationWifeVnd">-</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="section-title-row allocation-history-heading">
+    <h3 style="margin:0">Allocation History</h3>
+    <button type="button" id="clearAllocationHistoryButton" class="secondary" onclick="clearAllocationHistory()">Clear History</button>
+  </div>
+  <div class="result-grid" style="margin-top:12px">
+    <div class="result"><span>Total Realized Profit (USD)</span><strong id="historyTotalRealized">0</strong></div>
+    <div class="result"><span>Total Reinvestment (USD)</span><strong id="historyTotalReinvestment">0</strong></div>
+    <div class="result"><span>Total Personal Share (VND)</span><strong id="historyTotalPersonal">0</strong></div>
+    <div class="result"><span>Total Wife Share (VND)</span><strong id="historyTotalWife">0</strong></div>
+  </div>
+  <div class="table-wrapper">
+    <table class="allocation-history-table">
+      <thead><tr><th>DATE / TIME</th><th>REALIZED PROFIT (USD)</th><th>REINVESTMENT (USD)</th><th>CASHOUT (VND)</th><th>PERSONAL (VND)</th><th>WIFE (VND)</th></tr></thead>
+      <tbody id="allocationHistoryBody"><tr><td colspan="6" class="muted">No allocation history.</td></tr></tbody>
+    </table>
+  </div>
+</section>
+</div>
+
+<script src="../assets/js/navigation.js" defer></script>
+<script src="../assets/js/profit-allocation.js" defer></script>
+</body>
+</html>

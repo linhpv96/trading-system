@@ -1,0 +1,257 @@
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px; background: #f5f6f8; color: #222; font-family: Arial, sans-serif; }
+.container { max-width: 1200px; margin: auto; }
+h1 { font-size: 23px; margin: 0 0 5px; }
+h2 { font-size: 17px; margin: 0 0 18px; }
+h3 { font-size: 14px; margin: 18px 0 12px; }
+.subtitle { color: #777; font-size: 13px; margin-bottom: 22px; }
+.section { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+label { font-size: 13px; color: #666; }
+input, select { width: 100%; min-width: 0; padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; background: #fff; color: #222; }
+input:focus, select:focus { outline: 2px solid #bfdbfe; border-color: #3b82f6; }
+input:disabled, select:disabled { background: #f1f5f9; color: #777; }
+button { padding: 9px 13px; border: 0; border-radius: 5px; background: #2563eb; color: #fff; cursor: pointer; font-size: 12px; white-space: nowrap; }
+button:hover { background: #1d4ed8; }
+button:disabled { background: #b5bdc8; cursor: not-allowed; }
+button.secondary { background: #64748b; }
+button.secondary:hover { background: #475569; }
+button.success-btn { background: #15803d; }
+button.success-btn:hover { background: #166534; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 15px; }
+.allocation-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+.section-title-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.section-title-row h2 { margin-bottom: 0; }
+table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+th, td { border: 1px solid #ddd; padding: 10px 8px; text-align: center; font-size: 13px; }
+th { background: #ffe69a; font-weight: 600; }
+td input, td select { min-width: 0; width: 100%; padding: 7px 5px; font-size: 11px; }
+td button { min-width: 65px; }
+.account-name { font-weight: bold; white-space: nowrap; }
+.badge { display: inline-block; padding: 4px 7px; border-radius: 4px; font-size: 11px; background: #e2e8f0; }
+.badge.success { background: #dcfce7; color: #166534; }
+.badge.warning { background: #fef3c7; color: #92400e; }
+.status { margin-top: 12px; padding: 11px; background: #f1f5f9; border-radius: 5px; font-size: 13px; line-height: 1.6; }
+.status.success { background: #dcfce7; color: #166534; }
+.status.warning { background: #fef3c7; color: #92400e; }
+.status.danger { background: #fee2e2; color: #991b1b; }
+.result-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.result { padding: 13px; background: #f8fafc; border-radius: 6px; min-width: 0; }
+.result span { display: block; font-size: 12px; color: #777; margin-bottom: 7px; }
+.result strong { font-size: 17px; overflow-wrap: anywhere; }
+.positive { color: #15803d; }
+.negative { color: #dc2626; }
+.muted { color: #777; font-size: 12px; line-height: 1.5; }
+hr { border: 0; border-top: 1px solid #eee; margin: 20px 0; }
+
+.field-error { color: #dc2626; font-size: 11px; line-height: 1.35; text-align: left; margin-top: 4px; min-height: 0; }
+.input-error, .input-error:hover, .input-error:focus { border-color: #dc2626 !important; outline: 1px solid #dc2626 !important; }
+.date-control { display: flex; align-items: stretch; gap: 4px; min-width: 0; }
+.date-control > input[type="text"] { min-width: 0; flex: 1; }
+.date-control .calendar-btn { min-width: 34px; padding: 6px 8px; background: #64748b; }
+.date-control .calendar-btn:hover { background: #475569; }
+.date-control .calendar-btn:disabled { background: #b5bdc8; }
+.native-date-picker { position: absolute; width: 1px !important; height: 1px !important; opacity: 0; pointer-events: none; padding: 0; border: 0; }
+.account-table { min-width: 990px; table-layout: fixed; }
+.account-table th:nth-child(1), .account-table td:nth-child(1) { width: 88px; }
+.account-table th:nth-child(2), .account-table td:nth-child(2) { width: 88px; }
+.account-table th:nth-child(3), .account-table td:nth-child(3) { width: 112px; }
+.account-table th:nth-child(4), .account-table td:nth-child(4) { width: 125px; }
+.account-table th:nth-child(5), .account-table td:nth-child(5) { width: 145px; }
+.account-table th:nth-child(6), .account-table td:nth-child(6) { width: 105px; }
+.account-table th:nth-child(7), .account-table td:nth-child(7) { width: 125px; }
+.account-table .date-control { min-width: 0; gap: 2px; }
+.account-table .date-control .calendar-btn { min-width: 25px; padding: 5px 4px; font-size: 11px; }
+
+.table-wrapper { overflow-x: auto; }
+.account-table { min-width: 950px; }
+.rules-table { max-width: 900px; }
+.allocation-table th, .allocation-table td, .allocation-history-table th, .allocation-history-table td { white-space: nowrap; }
+.allocation-table td:first-child, .allocation-history-table td:first-child { text-align: left; }
+.allocation-history-table { min-width: 950px; }
+.pnl-table { min-width: 760px; }
+.pnl-table th, .pnl-table td { white-space: nowrap; }
+.rules-table th, .rules-table td { text-align: left; vertical-align: top; }
+.rules-table .dca-deviation { white-space: nowrap; }
+@media(max-width: 750px) {
+  body { padding: 12px; }
+  .grid, .result-grid { grid-template-columns: 1fr; }
+  .section { padding: 14px; }
+  th, td { padding: 8px 5px; font-size: 11px; }
+}
+
+
+/* Shared navigation tabs */
+.page-tabs { display:flex; gap:8px; flex-wrap:wrap; margin:18px 0 20px; padding:8px; background:#fff; border:1px solid #ddd; border-radius:8px; }
+.page-tabs a { display:inline-block; padding:9px 14px; border-radius:5px; color:#475569; text-decoration:none; font-size:13px; font-weight:600; background:transparent; }
+.page-tabs a:hover { background:#f1f5f9; color:#1d4ed8; }
+.page-tabs a.active { color:#fff; background:#2563eb; }
+@media(max-width:520px) { .page-tabs { gap:4px; padding:6px; } .page-tabs a { flex:1 1 auto; text-align:center; padding:9px 8px; } }
+
+
+/* Compact layout for the two frequently used working pages */
+body.page-entry-management,
+body.page-profit-allocation,
+body.page-strategy-rules { padding: 16px; }
+body.page-entry-management h1,
+body.page-profit-allocation h1,
+body.page-strategy-rules h1 { font-size: 21px; }
+body.page-entry-management .page-tabs,
+body.page-profit-allocation .page-tabs,
+body.page-strategy-rules .page-tabs { margin: 12px 0 14px; padding: 6px; }
+body.page-entry-management .page-tabs a,
+body.page-profit-allocation .page-tabs a,
+body.page-strategy-rules .page-tabs a { padding: 7px 11px; font-size: 12px; }
+body.page-entry-management .section,
+body.page-profit-allocation .section,
+body.page-strategy-rules .section { padding: 15px; margin-bottom: 14px; }
+body.page-entry-management h2,
+body.page-profit-allocation h2,
+body.page-strategy-rules h2 { font-size: 16px; margin: 0; }
+body.page-entry-management h3,
+body.page-profit-allocation h3 { font-size: 13px; margin: 13px 0 8px; }
+body.page-entry-management .grid,
+body.page-profit-allocation .grid { gap: 10px; }
+body.page-entry-management .field,
+body.page-profit-allocation .field { gap: 5px; }
+body.page-entry-management label,
+body.page-profit-allocation label { font-size: 12px; }
+body.page-entry-management input,
+body.page-entry-management select,
+body.page-profit-allocation input,
+body.page-profit-allocation select { padding: 7px 9px; font-size: 13px; }
+body.page-entry-management button,
+body.page-profit-allocation button { padding: 7px 10px; font-size: 11px; }
+body.page-entry-management .actions,
+body.page-profit-allocation .actions { margin-top: 0; }
+body.page-entry-management hr,
+body.page-profit-allocation hr { margin: 13px 0; }
+body.page-entry-management th,
+body.page-entry-management td,
+body.page-profit-allocation th,
+body.page-profit-allocation td { padding: 7px 6px; font-size: 12px; }
+body.page-entry-management td input,
+body.page-entry-management td select { padding: 5px 4px; font-size: 11px; }
+body.page-entry-management .result,
+body.page-profit-allocation .result { padding: 10px; }
+body.page-entry-management .result span,
+body.page-profit-allocation .result span { font-size: 11px; margin-bottom: 5px; }
+body.page-entry-management .result strong,
+body.page-profit-allocation .result strong { font-size: 15px; }
+body.page-profit-allocation .result-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+body.page-profit-allocation .section-title-row { margin-top: 12px !important; }
+body.page-profit-allocation .allocation-table { margin-top: 8px; }
+body.page-profit-allocation .allocation-history-table { margin-top: 8px; }
+body.page-profit-allocation #allocationHistoryBody td { padding-top: 6px; padding-bottom: 6px; }
+
+@media(max-width: 750px) {
+  body.page-entry-management,
+  body.page-profit-allocation,
+  body.page-strategy-rules { padding: 10px; }
+  body.page-profit-allocation .result-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+
+/* v4: slightly tighter vertical layout across all pages */
+body { padding: 14px; }
+body.page-entry-management,
+body.page-profit-allocation,
+body.page-strategy-rules,
+body.page-account-status { padding: 14px; }
+body.page-entry-management .page-tabs,
+body.page-profit-allocation .page-tabs,
+body.page-strategy-rules .page-tabs,
+body.page-account-status .page-tabs { margin: 10px 0 12px; padding: 5px; }
+body.page-entry-management .section,
+body.page-profit-allocation .section,
+body.page-strategy-rules .section,
+body.page-account-status .section { padding: 13px; margin-bottom: 12px; }
+body.page-entry-management input[type="number"],
+body.page-profit-allocation input[type="number"],
+body.page-strategy-rules input[type="number"],
+body.page-account-status input[type="number"] { font-size: 12px; }
+body.page-entry-management .result strong,
+body.page-profit-allocation .result strong,
+body.page-account-status .result strong { font-size: 14px; }
+body.page-entry-management th,
+body.page-entry-management td,
+body.page-profit-allocation th,
+body.page-profit-allocation td { padding-top: 6px; padding-bottom: 6px; }
+body.page-entry-management td input[type="number"],
+body.page-profit-allocation td input[type="number"] { font-size: 10px; }
+@media(max-width: 750px) {
+  body.page-entry-management,
+  body.page-profit-allocation,
+  body.page-strategy-rules,
+  body.page-account-status { padding: 9px; }
+  body.page-entry-management .section,
+  body.page-profit-allocation .section,
+  body.page-strategy-rules .section,
+  body.page-account-status .section { padding: 11px; }
+}
+
+/* v5: one shared compact spacing and typography scale across all four tabs */
+body { padding: 14px; }
+body.page-entry-management,
+body.page-profit-allocation,
+body.page-account-status,
+body.page-strategy-rules { padding: 14px; }
+body.page-entry-management h1,
+body.page-profit-allocation h1,
+body.page-account-status h1,
+body.page-strategy-rules h1 { font-size: 21px; }
+body.page-entry-management .page-tabs,
+body.page-profit-allocation .page-tabs,
+body.page-account-status .page-tabs,
+body.page-strategy-rules .page-tabs { margin: 10px 0 12px; padding: 5px; }
+body.page-entry-management .page-tabs a,
+body.page-profit-allocation .page-tabs a,
+body.page-account-status .page-tabs a,
+body.page-strategy-rules .page-tabs a { padding: 7px 11px; font-size: 12px; }
+body.page-entry-management .section,
+body.page-profit-allocation .section,
+body.page-account-status .section,
+body.page-strategy-rules .section { padding: 13px; margin-bottom: 12px; }
+body.page-entry-management h2,
+body.page-profit-allocation h2,
+body.page-account-status h2,
+body.page-strategy-rules h2 { font-size: 16px; }
+body.page-entry-management h3,
+body.page-profit-allocation h3,
+body.page-account-status h3,
+body.page-strategy-rules h3 { font-size: 13px; }
+body.page-entry-management label,
+body.page-profit-allocation label,
+body.page-account-status label { font-size: 12px; }
+body.page-entry-management input,
+body.page-entry-management select,
+body.page-profit-allocation input,
+body.page-profit-allocation select,
+body.page-account-status input,
+body.page-account-status select { font-size: 13px; }
+body.page-entry-management input[type="number"],
+body.page-profit-allocation input[type="number"],
+body.page-account-status input[type="number"] { font-size: 12px; }
+body.page-entry-management button,
+body.page-profit-allocation button,
+body.page-account-status button { font-size: 11px; }
+body.page-entry-management th,
+body.page-entry-management td,
+body.page-profit-allocation th,
+body.page-profit-allocation td,
+body.page-account-status th,
+body.page-account-status td { font-size: 12px; }
+body.page-entry-management td input[type="number"],
+body.page-profit-allocation td input[type="number"],
+body.page-account-status td input[type="number"] { font-size: 10px; }
+@media(max-width: 750px) {
+  body.page-entry-management,
+  body.page-profit-allocation,
+  body.page-account-status,
+  body.page-strategy-rules { padding: 9px; }
+  body.page-entry-management .section,
+  body.page-profit-allocation .section,
+  body.page-account-status .section,
+  body.page-strategy-rules .section { padding: 11px; }
+}
