@@ -153,6 +153,7 @@ DCA % được xác định dựa trên BTC Price tại Entry thực tế của 
 - Wife Ratio tự động bằng 100% trừ Personal Ratio; không chỉnh sửa trực tiếp.
 - Thay đổi hai SelectBox sẽ tự động cập nhật các tỷ lệ còn lại và kết quả phân bổ nếu dữ liệu đầu vào hợp lệ.
 - Cashout Ratio và Wife Ratio vẫn hiển thị dưới dạng SelectBox nhưng ở trạng thái Disabled vì được tính tự động.
+- Các Ratio SelectBox sử dụng font-size 10px để trình bày gọn hơn.
 - Realized Profit và Exchange Rate được bố trí trong hai ô input gọn, giới hạn chiều rộng trên desktop và xếp thành một cột trên màn hình nhỏ.
 - Nút Save to History ghi nhận một lần phân bổ vào Allocation History; các thay đổi tỷ lệ chỉ cập nhật bản xem trước, không tự tạo lịch sử.
 - Allocation History gồm các cột Date / Time, Realized Profit (USD), Reinvestment (USD), Cashout (VND), Personal (VND) và Wife (VND); không hiển thị FX Rate.

@@ -81,3 +81,8 @@ BTC-Trading-System/
 - If no History record exists, defaults to BTC, LONG and 1,000 USD, with Entry Price and Mark Price empty.
 - When Max Positions increases, newly visible Position rows are populated from their corresponding History records, falling back to the same defaults when no record exists.
 - Reorganized the five Account Summary cards into a three-column grid, resulting in two rows.
+
+
+## Profit Allocation v16
+- Reduced the font size of all Reinvestment, Cashout, Personal and Wife Ratio SelectBoxes to 10px.
+- Kept the existing SelectBox width and touch padding; no calculation or ratio behavior changed.

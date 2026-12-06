@@ -22,6 +22,7 @@
 .allocation-table .allocation-child-row td:first-child { padding-left: 28px; color: #475569; font-weight: 500; }
 .allocation-child-label::before { content: "↳ "; color: #94a3b8; }
 .ratio-select { width: 92px; max-width: 100%; padding: 6px 8px; font-size: 10px; text-align: center; }
+body.page-profit-allocation .ratio-select { font-size: 10px; }
 .ratio-select:disabled { opacity: 1; color: #475569; background: #f1f5f9; cursor: not-allowed; }
 .allocation-history-heading { margin-top: 18px; }
 .allocation-history-table { min-width: 850px; }
