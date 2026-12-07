@@ -1,9 +1,13 @@
 'use strict';
 const STORAGE_KEY = 'btc-trading-system-v5';
 const LEGACY_STORAGE_KEYS = ['btc-trading-system-v4', 'btc-trading-system-v3'];
+const SIMULATION_HISTORY_KEY = 'btc-trading-system-entry-simulation-history-v1';
 const DEFAULT_BALANCE = 1000;
 const $ = id => document.getElementById(id);
 let campaign = null;
+let simulationSavedAt = null;
+let accountSavedAt = {};
+let simulationHistoryCleared = true;
 
 function getNumber(id) {
   const value = Number($(id).value);
@@ -75,6 +79,104 @@ function getDcaPrice(entryPrice, direction, percent) {
   return Math.round(rawPrice / 50) * 50;
 }
 function saveCampaign() { localStorage.setItem(STORAGE_KEY, JSON.stringify(campaign)); }
+function renderSimulationHistory() {
+  const body = $('simulationHistoryBody');
+  if (!body) return;
+  body.replaceChildren();
+  const historyCampaign = simulationHistoryCleared ? null : campaign;
+  const settings = historyCampaign?.settings;
+  const accounts = historyCampaign?.accounts || {};
+  const projected = {};
+  if (settings && accounts[1]?.entry && accounts[1]?.date) {
+    projected[2] = {
+      entry: getDcaPrice(accounts[1].entry, settings.direction, settings.dcaPercent),
+      date: addCalendarDays(accounts[1].date, settings.dcaDays)
+    };
+    [3, 4].forEach(accountNo => {
+      const previous = accounts[accountNo - 1]?.entry && accounts[accountNo - 1]?.date
+        ? accounts[accountNo - 1]
+        : projected[accountNo - 1];
+      if (previous?.entry && previous?.date) {
+        projected[accountNo] = {
+          entry: getDcaPrice(previous.entry, settings.direction, settings.dcaPercent),
+          date: addCalendarDays(previous.date, settings.dcaDays)
+        };
+      }
+    });
+  }
+  const currentPrice = settings ? Number(settings.currentPrice) : 0;
+  [1, 2, 3, 4].forEach(accountNo => {
+    const account = accounts[accountNo];
+    const dca = projected[accountNo];
+    const row = document.createElement('tr');
+    if (!account?.entry || !account?.date) row.className = 'simulation-not-saved';
+
+    let unrealizedPnl = null;
+    if (settings && account?.entry > 0 && Number(account.volume) > 0 && currentPrice > 0) {
+      const priceChange = settings.direction === 'LONG'
+        ? (currentPrice - account.entry) / account.entry
+        : (account.entry - currentPrice) / account.entry;
+      unrealizedPnl = Number(account.volume) * priceChange;
+    }
+    const values = [
+      [`Account ${accountNo}`, 'Account'],
+      [account?.entry ? money(account.entry) : '—', 'Entry Price'],
+      [Number(account?.volume) > 0 ? money(account.volume) : '—', 'Volume (USD)'],
+      [account?.date ? displayDate(account.date) : '—', 'Entry Date'],
+      [dca?.entry != null ? money(dca.entry) : '—', 'DCA Price'],
+      [dca?.date ? displayDate(dca.date) : '—', 'DCA Date'],
+      [unrealizedPnl != null ? `${unrealizedPnl >= 0 ? '+' : ''}${money(unrealizedPnl)}` : '—', 'Unrealized PnL (USD)'],
+      [accountSavedAt[accountNo] ? new Date(accountSavedAt[accountNo]).toLocaleString() : '—', 'Last Updated']
+    ];
+    values.forEach(([value, label], index) => {
+      const cell = document.createElement('td');
+      cell.dataset.label = label;
+      cell.textContent = value;
+      if (index === 6 && unrealizedPnl != null && unrealizedPnl !== 0) cell.classList.add(unrealizedPnl > 0 ? 'positive' : 'negative');
+      row.appendChild(cell);
+    });
+    body.appendChild(row);
+  });
+}
+function saveSimulationHistory(updatedAccounts = [1, 2, 3, 4]) {
+  if (!campaign) return false;
+  const now = new Date().toISOString();
+  simulationHistoryCleared = false;
+  updatedAccounts.forEach(accountNo => {
+    if (accountNo >= 1 && accountNo <= 4) accountSavedAt[accountNo] = now;
+  });
+  simulationSavedAt = now;
+  try {
+    localStorage.setItem(SIMULATION_HISTORY_KEY, JSON.stringify({ campaign, savedAt: simulationSavedAt, accountSavedAt }));
+    renderSimulationHistory();
+    return true;
+  } catch (error) {
+    console.error('Unable to save Simulation History:', error);
+    return false;
+  }
+}
+function loadSimulationHistory() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SIMULATION_HISTORY_KEY) || 'null');
+    if (!saved?.campaign) return null;
+    simulationSavedAt = saved.savedAt || null;
+    simulationHistoryCleared = false;
+    accountSavedAt = saved.accountSavedAt || {};
+    return normalizeCampaign(saved.campaign);
+  } catch (error) {
+    console.error('Cannot load Simulation History:', error);
+    return null;
+  }
+}
+function clearSimulationHistory() {
+  localStorage.removeItem(SIMULATION_HISTORY_KEY);
+  localStorage.removeItem(STORAGE_KEY);
+  LEGACY_STORAGE_KEYS.forEach(key => localStorage.removeItem(key));
+  simulationSavedAt = null;
+  accountSavedAt = {};
+  simulationHistoryCleared = true;
+  renderSimulationHistory();
+}
 function normalizeCampaign(data) {
   if (!data || !data.accounts || !data.accounts[1]) return null;
   const oldSettings = data.settings || {};
@@ -83,7 +185,8 @@ function normalizeCampaign(data) {
   const settings = {
     balance, leverage, direction: oldSettings.direction || 'LONG',
     dcaPercent: Number(oldSettings.dcaPercent) > 0 ? Number(oldSettings.dcaPercent) : 5,
-    dcaDays: Number.isInteger(Number(oldSettings.dcaDays)) && Number(oldSettings.dcaDays) >= 0 ? Number(oldSettings.dcaDays) : 3
+    dcaDays: Number.isInteger(Number(oldSettings.dcaDays)) && Number(oldSettings.dcaDays) >= 0 ? Number(oldSettings.dcaDays) : 3,
+    currentPrice: Number(oldSettings.currentPrice) > 0 ? Number(oldSettings.currentPrice) : 50000
   };
   const accounts = {};
   [1, 2, 3, 4].forEach(n => {
@@ -98,17 +201,14 @@ function normalizeCampaign(data) {
 }
 function loadCampaign() {
   try {
-    let raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      for (const legacyKey of LEGACY_STORAGE_KEYS) {
-        raw = localStorage.getItem(legacyKey);
-        if (raw) break;
-      }
-    }
-    campaign = raw ? normalizeCampaign(JSON.parse(raw)) : null;
+    campaign = loadSimulationHistory();
     if (campaign) saveCampaign();
-  } catch (error) { console.error('Cannot load campaign:', error); campaign = null; }
+  } catch (error) {
+    console.error('Cannot load Simulation History:', error);
+    campaign = null;
+  }
 }
+
 function showFieldError(id, message) {
   $(id).classList.add('input-error');
   const error = $(id + 'Error');
@@ -118,6 +218,11 @@ function clearFieldError(id) {
   $(id).classList.remove('input-error');
   const error = $(id + 'Error');
   if (error) error.textContent = '';
+}
+function setDateControlsEnabled(account, enabled) {
+  $('date' + account).disabled = !enabled;
+  $('dateButton' + account).disabled = !enabled;
+  $('datePicker' + account).disabled = !enabled;
 }
 function setAccountButtonState(account, editing) {
   const button = $('input' + account);
@@ -129,8 +234,7 @@ function setAccountConfigEnabled(account, enabled) {
   $('volume' + account).disabled = !enabled;
   if (account === 4) {
     $('entry4').disabled = !enabled;
-    $('date4').disabled = !enabled;
-    $('dateButton4').disabled = !enabled;
+    setDateControlsEnabled(4, enabled);
   }
 }
 function resetAccount(account, clearEntry = true) {
@@ -140,8 +244,7 @@ function resetAccount(account, clearEntry = true) {
   if (clearEntry) $('entry' + account).value = '';
   setDateInput('date' + account, '');
   $('entry' + account).disabled = true;
-  $('date' + account).disabled = true;
-  $('dateButton' + account).disabled = true;
+  setDateControlsEnabled(account, false);
   setAccountButtonState(account, false);
   setAccountConfigEnabled(account, false);
   clearFieldError('entry' + account);
@@ -179,8 +282,7 @@ function syncActionStates() {
       $('input' + n).disabled = true;
       setAccountButtonState(n, false);
       $('entry' + n).disabled = true;
-      $('date' + n).disabled = true;
-      $('dateButton' + n).disabled = true;
+      setDateControlsEnabled(n, false);
       setAccountConfigEnabled(n, false);
     });
     return;
@@ -188,8 +290,7 @@ function syncActionStates() {
   [2, 3, 4].forEach(n => {
     const editing = $('input' + n).dataset.editing === 'true';
     $('entry' + n).disabled = !editing;
-    $('date' + n).disabled = !editing;
-    $('dateButton' + n).disabled = !editing;
+    setDateControlsEnabled(n, editing);
     setAccountConfigEnabled(n, editing);
   });
   $('input2').disabled = false;
@@ -227,6 +328,7 @@ function calculate() {
   $('direction').value = campaign.settings.direction;
   $('dcaPercent').value = campaign.settings.dcaPercent;
   $('dcaDays').value = campaign.settings.dcaDays;
+  $('currentPrice').value = campaign.settings.currentPrice || 50000;
   $('entry1').value = campaign.accounts[1].entry;
   setDateInput('date1', campaign.accounts[1].date);
   const projected2 = calculateDcaRow(2, campaign.accounts[1]);
@@ -268,8 +370,9 @@ function startCampaign() {
     alert('Please enter a valid Volume for all Accounts.');
     return;
   }
+  accountSavedAt = {};
   campaign = {
-    settings: { balance, leverage, direction: $('direction').value, dcaPercent: getDcaPercent(), dcaDays: getDcaDays() },
+    settings: { balance, leverage, direction: $('direction').value, dcaPercent: getDcaPercent(), dcaDays: getDcaDays(), currentPrice: getNumber('currentPrice') },
     accounts: {
       1: { entry, date, volume: volumes[0] },
       2: { entry: null, date: null, volume: volumes[1] },
@@ -282,14 +385,14 @@ function startCampaign() {
     setDateInput('date' + n, '');
     setAccountButtonState(n, false);
     $('entry' + n).disabled = true;
-    $('date' + n).disabled = true;
-    $('dateButton' + n).disabled = true;
+    setDateControlsEnabled(n, false);
     setAccountConfigEnabled(n, false);
     clearFieldError('entry' + n);
     clearFieldError('date' + n);
   });
   saveCampaign();
   calculate();
+  saveSimulationHistory([1]);
 }
 function handleAccountAction(account) {
   if ($('input' + account).dataset.editing === 'true') saveEntry(account);
@@ -302,8 +405,7 @@ function enableInput(account) {
   if (account === 3) resetAccount(4, true);
 
   $('entry' + account).disabled = false;
-  $('date' + account).disabled = false;
-  $('dateButton' + account).disabled = false;
+  setDateControlsEnabled(account, true);
   if (campaign.accounts[account]?.entry) $('entry' + account).value = campaign.accounts[account].entry;
   else $('entry' + account).value = '';
   if (campaign.accounts[account]?.date) setDateInput('date' + account, campaign.accounts[account].date);
@@ -356,29 +458,14 @@ function saveEntry(account) {
   campaign.accounts[account] = { entry, date, volume };
   setAccountButtonState(account, false);
   setAccountConfigEnabled(account, false);
-  if (account === 2) { resetAccount(3, true); resetAccount(4, true); }
-  if (account === 3) resetAccount(4, true);
+  if (account === 2) { resetAccount(3, true); resetAccount(4, true); delete accountSavedAt[3]; delete accountSavedAt[4]; }
+  if (account === 3) { resetAccount(4, true); delete accountSavedAt[4]; }
   saveCampaign();
   calculate();
+  saveSimulationHistory([account]);
 }
 function updatePnl() {
-  const current = getNumber('currentPrice');
-  [1, 2, 3, 4].forEach(n => {
-    const ids = [`pnlEntry${n}`, `pnlVolume${n}`, `pnlChange${n}`, `pnlValue${n}`];
-    ids.forEach(id => { $(id).textContent = '-'; $(id).className = ''; });
-    const account = campaign?.accounts?.[n];
-    if (!campaign || current <= 0 || !account?.entry || !account?.date) return;
-    const direction = campaign.settings.direction;
-    const change = direction === 'LONG' ? (current - account.entry) / account.entry : (account.entry - current) / account.entry;
-    const volume = Number(account.volume) > 0 ? Number(account.volume) : campaign.settings.balance * campaign.settings.leverage / 4;
-    const pnl = volume * change;
-    $(ids[0]).textContent = money(account.entry);
-    $(ids[1]).textContent = money(volume);
-    $(ids[2]).textContent = `${change >= 0 ? '+' : ''}${(change * 100).toFixed(2)}%`;
-    $(ids[3]).textContent = `${pnl >= 0 ? '+' : ''}${money(pnl)}`;
-    $(ids[2]).className = change > 0 ? 'positive' : change < 0 ? 'negative' : '';
-    $(ids[3]).className = pnl > 0 ? 'positive' : pnl < 0 ? 'negative' : '';
-  });
+  renderSimulationHistory();
 }
 function updateDcaSettings() {
   if (!campaign) { calculate(); return; }
@@ -388,10 +475,14 @@ function updateDcaSettings() {
   campaign.settings.dcaDays = days;
   saveCampaign();
   calculate();
+  if (!simulationHistoryCleared) saveSimulationHistory([]);
 }
 function resetCampaign() {
   campaign = null;
-  [STORAGE_KEY, ...LEGACY_STORAGE_KEYS].forEach(key => localStorage.removeItem(key));
+  simulationSavedAt = null;
+  accountSavedAt = {};
+  simulationHistoryCleared = true;
+  [STORAGE_KEY, SIMULATION_HISTORY_KEY, ...LEGACY_STORAGE_KEYS].forEach(key => localStorage.removeItem(key));
   ['entry1', 'entry2', 'entry3', 'entry4'].forEach(id => { $(id).value = ''; });
   $('currentPrice').value = '50000';
   [1, 2, 3, 4].forEach(n => {
@@ -400,8 +491,7 @@ function resetCampaign() {
     $('volume' + n).dataset.customized = 'false';
     if (n > 1) {
       $('entry' + n).disabled = true;
-      $('date' + n).disabled = true;
-      $('dateButton' + n).disabled = true;
+      setDateControlsEnabled(n, false);
       setAccountButtonState(n, false);
       setAccountConfigEnabled(n, false);
     }
@@ -413,6 +503,7 @@ function resetCampaign() {
   setCampaignControls(false);
   $('dcaPercent').value = '5'; $('dcaDays').value = '3';
   calculate();
+  renderSimulationHistory();
 }
 
 ['balance', 'leverage', 'direction', 'currentPrice'].forEach(id => {
@@ -423,11 +514,14 @@ function resetCampaign() {
   $(id).addEventListener('change', () => {
     if (campaign) {
       if (id === 'balance' && getNumber('balance') > 0) campaign.settings.balance = getNumber('balance');
+      if (id === 'currentPrice' && getNumber('currentPrice') > 0) campaign.settings.currentPrice = getNumber('currentPrice');
       if (tradingSettingsUnlocked && id === 'leverage' && getNumber('leverage') > 0) campaign.settings.leverage = getNumber('leverage');
       if (tradingSettingsUnlocked && id === 'direction') campaign.settings.direction = $('direction').value;
       saveCampaign();
     }
     calculate();
+    if (campaign && !simulationHistoryCleared && ['leverage', 'direction'].includes(id)) saveSimulationHistory([]);
+    else if (campaign && !simulationHistoryCleared && ['balance', 'currentPrice'].includes(id)) saveSimulationHistory([]);
   });
 });
 ['dcaPercent', 'dcaDays'].forEach(id => {
@@ -442,6 +536,7 @@ $('entry1').addEventListener('input', () => clearFieldError('entry1'));
 $('entry4').addEventListener('input', () => clearFieldError('entry4'));
 [2, 3, 4].forEach(n => $('entry' + n).addEventListener('input', () => validateEntryAgainstDca(n)));
 $('entry4').type = 'number';
+$('clearSimulationHistoryButton').addEventListener('click', clearSimulationHistory);
 [1, 2, 3, 4].forEach(n => $('volume' + n).addEventListener('input', () => {
   $('volume' + n).dataset.customized = 'true';
   const value = Number($('volume' + n).value);
@@ -450,6 +545,21 @@ $('entry4').type = 'number';
 }));
 [1, 2, 3, 4].forEach(n => $('date' + n).addEventListener('input', () => clearFieldError('date' + n)));
 
-// Start with the same clean defaults as the Reset button on every page load.
-// Campaign data is intentionally not restored after F5; Allocation History is stored separately.
-resetCampaign();
+// Restore the latest saved simulation; otherwise initialize the default inputs.
+loadCampaign();
+if (campaign) {
+  tradingSettingsUnlocked = false;
+  calculate();
+  renderSimulationHistory();
+} else {
+  $('balance').value = '2000';
+  $('leverage').value = '3';
+  $('currentPrice').value = '50000';
+  $('direction').value = 'LONG';
+  $('dcaPercent').value = '5';
+  $('dcaDays').value = '3';
+  setDateInput('date1', dateString(new Date()));
+  setCampaignControls(false);
+  calculate();
+  renderSimulationHistory();
+}

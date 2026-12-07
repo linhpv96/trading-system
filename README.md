@@ -96,3 +96,11 @@ BTC-Trading-System/
 - Account Summary remains one horizontal, scrollable row.
 - Added iOS safe-area support and mobile-friendly form control sizing.
 - Desktop layouts and existing JavaScript calculations / LocalStorage logic are retained.
+
+
+## Entry Management v21
+- Renamed Account Management to Account Simulation.
+- Added a fixed four-row Simulation History (one row per Account) with Entry Price, Volume, Entry Date, next DCA Price / Date, and Last Updated.
+- A successful Account Calculate action automatically updates the corresponding History row and its next DCA projection.
+- Added Save Simulation and Clear History actions. Saved simulation data and Trading Settings are restored into Entry Management after page reload.
+- On mobile, Entry Price and Volume are explicitly aligned on the same row, and Trading Direction is constrained to the same field width as the other Trading Settings controls.
