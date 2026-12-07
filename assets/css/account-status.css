@@ -695,3 +695,130 @@
   .page-account-status .history-table td { gap: 2px; font-size: 10px; }
   .page-account-status .history-table td::before { font-size: 8px; }
 }
+
+/* v28: align Account Status fields, cards, and responsive controls with Entry Management. */
+.page-account-status .account-config-grid {
+  gap: 10px;
+}
+.page-account-status .account-config-grid .field { gap: 5px; min-width: 0; }
+.page-account-status .account-config-grid label { font-size: 13px; line-height: 1.25; }
+.page-account-status .account-config-grid input,
+.page-account-status .account-config-grid select {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 10px;
+  font-size: 14px;
+  line-height: 1.2;
+  border-radius: 5px;
+}
+.page-account-status .position-table td input,
+.page-account-status .position-table td select {
+  min-height: 32px;
+  padding: 5px 6px;
+  font-size: 12px;
+}
+.page-account-status .position-table .clear-position,
+.page-account-status .save-history-button,
+.page-account-status .clear-history-button {
+  min-height: 30px;
+  padding: 5px 9px;
+  font-size: 11px;
+}
+.page-account-status .position-table-wrapper,
+.page-account-status .history-table-wrapper,
+.page-account-status .tier-table-wrapper {
+  border-color: #e2e8f0;
+  border-radius: 7px;
+}
+.page-account-status .summary-card {
+  border-color: #e2e8f0;
+  border-radius: 7px;
+  background: #f8fafc;
+}
+.page-account-status .history-table th { background: #f1f5f9; }
+
+@media (max-width: 600px) {
+  .page-account-status .account-panel,
+  .page-account-status .position-history-section { padding: 10px !important; }
+  .page-account-status .account-config-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px;
+  }
+  .page-account-status .account-config-grid .field { gap: 3px; }
+  .page-account-status .account-config-grid label { font-size: 10px !important; }
+  .page-account-status .account-config-grid input,
+  .page-account-status .account-config-grid select {
+    min-height: 32px;
+    padding: 5px 6px;
+    font-size: 12px !important;
+  }
+  .page-account-status .position-table td:nth-child(n+3) input,
+  .page-account-status .position-table td:nth-child(n+3) select {
+    min-height: 32px;
+    padding: 5px 6px;
+    font-size: 12px !important;
+  }
+  .page-account-status .position-table td:nth-child(n+3) select { font-size: 10px !important; }
+  .page-account-status .position-table .clear-position,
+  .page-account-status .save-history-button,
+  .page-account-status .clear-history-button {
+    min-height: 29px;
+    padding: 4px 7px;
+    font-size: 9px !important;
+  }
+  .page-account-status .account-heading h2 { font-size: 14px !important; }
+  .page-account-status .position-management-heading h3 { font-size: 11px !important; }
+  .page-account-status .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    overflow: visible;
+    padding: 2px 0;
+  }
+  .page-account-status .summary-card {
+    min-width: 0;
+    padding: 7px;
+    gap: 4px;
+    flex-direction: column;
+    align-items: flex-start;
+    white-space: normal;
+  }
+  .page-account-status .summary-card span { font-size: 9px; }
+  .page-account-status .summary-card strong { font-size: 12px; overflow-wrap: anywhere; }
+  .page-account-status .history-heading h2 { font-size: 13px !important; }
+  .page-account-status .history-description { font-size: 9px; line-height: 1.35; }
+  .page-account-status .history-table-wrapper { overflow-x: auto; }
+  .page-account-status .history-table { min-width: 980px; }
+  .page-account-status .history-table th,
+  .page-account-status .history-table td { padding: 5px 4px; font-size: 9px; }
+  .page-account-status .risk-parameter-card { padding: 9px; }
+  .page-account-status .fee-field input { min-height: 30px; padding: 4px 5px; font-size: 11px; }
+  .page-account-status .tier-table { min-width: 600px; }
+}
+
+
+/* v29: compact, consistent controls across tabs. */
+.page-account-status .account-config-grid input,
+.page-account-status .account-config-grid select {
+  height: 38px;
+  min-height: 38px;
+  padding: 7px 9px;
+  box-sizing: border-box;
+}
+.page-account-status select { font-size: 10px !important; }
+@media (max-width: 600px) {
+  .page-account-status .account-config-grid input,
+  .page-account-status .account-config-grid select {
+    height: 32px;
+    min-height: 32px;
+    padding: 5px 6px;
+  }
+}
+
+/* v30: preserve the native hidden state for summary cards.
+   .summary-card uses display:flex, which otherwise overrides the browser's
+   default [hidden] rule and makes Total Initial Margin visible. */
+.page-account-status .summary-card[hidden] {
+  display: none !important;
+}

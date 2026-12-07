@@ -359,3 +359,114 @@
     font-size: 12px !important;
   }
 }
+
+/* v27: force Account Simulation to use the mobile card layout.
+   The desktop min-width (950px) must not leak into the mobile breakpoint. */
+@media (max-width: 600px) {
+  .page-entry-management .account-management-wrapper {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: visible;
+  }
+
+  .page-entry-management .account-table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0 !important;
+    table-layout: auto;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .page-entry-management .account-table thead {
+    display: none;
+  }
+
+  .page-entry-management .account-table tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .page-entry-management .account-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    gap: 8px;
+    padding: 9px;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    background: #fff;
+  }
+
+  .page-entry-management .account-table tbody td {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    width: auto !important;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .page-entry-management .account-table tbody td:nth-child(1) {
+    grid-column: 2;
+    grid-row: 1;
+    align-items: flex-end;
+  }
+
+  .page-entry-management .account-table tbody td:nth-child(2) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .page-entry-management .account-table tbody td:nth-child(3) { grid-column: 1; grid-row: 2; }
+  .page-entry-management .account-table tbody td:nth-child(4) { grid-column: 2; grid-row: 2; }
+  .page-entry-management .account-table tbody td:nth-child(5) { grid-column: 1; grid-row: 3; }
+  .page-entry-management .account-table tbody td:nth-child(6) { grid-column: 2; grid-row: 3; }
+  .page-entry-management .account-table tbody td:nth-child(7) { grid-column: 1 / -1; grid-row: 4; }
+
+  .page-entry-management .account-table tbody td input,
+  .page-entry-management .account-table tbody td select,
+  .page-entry-management .account-table tbody td .date-control {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .page-entry-management .account-table tbody td .date-control {
+    display: flex;
+  }
+}
+
+
+/* v29: compact, consistent controls across tabs. */
+.page-entry-management .grid > .field > input,
+.page-entry-management .grid > .field > select {
+  height: 38px;
+  min-height: 38px;
+  padding: 7px 9px;
+  box-sizing: border-box;
+}
+.page-entry-management select { font-size: 10px !important; }
+@media (max-width: 600px) {
+  .page-entry-management .grid > .field > input,
+  .page-entry-management .grid > .field > select {
+    height: 32px;
+    min-height: 32px;
+    padding: 5px 6px;
+  }
+}
