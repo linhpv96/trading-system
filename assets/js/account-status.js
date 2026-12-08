@@ -41,6 +41,35 @@
   const formatTimestamp = value => value ? new Date(value).toLocaleString() : '—';
   const field = (row, name) => row.querySelector(`[data-field="${name}"]`);
 
+  function getSavedMaxPositions(accountId) {
+    const savedPositionNumbers = Object.keys(positionHistory)
+      .map(key => {
+        const match = new RegExp(`^${accountId}-([1-3])$`).exec(key);
+        return match && positionHistory[key] ? Number(match[1]) : 0;
+      })
+      .filter(Boolean);
+    // Position History is keyed by Position number; using the highest saved slot
+    // also preserves data correctly if a user has saved non-consecutive Positions.
+    return Math.max(1, ...savedPositionNumbers);
+  }
+
+  function resetPositionRow(row) {
+    field(row, 'symbol').value = 'BTC';
+    field(row, 'side').value = 'LONG';
+    field(row, 'size').value = '1000';
+    field(row, 'entry').value = '';
+    field(row, 'mark').value = '';
+    row.dataset.started = 'false';
+    row.dataset.markAuto = row.dataset.position === '1' ? 'false' : 'true';
+    const quantity = row.querySelector('[data-output="quantity"]');
+    const upnl = row.querySelector('[data-output="upnl"]');
+    if (quantity) quantity.textContent = '—';
+    if (upnl) {
+      upnl.textContent = '—';
+      upnl.classList.remove('positive', 'negative');
+    }
+  }
+
   const historyCell = (row, value, label, className = '') => {
     const cell = document.createElement('td');
     cell.dataset.label = label;
@@ -167,6 +196,22 @@
     return [...panel.querySelectorAll('tr[data-position]')];
   }
 
+  function initializeMarkPriceDefaults(panel) {
+    const rows = allRows(panel);
+    const symbols = [...new Set(rows.map(row => field(row, 'symbol').value).filter(Boolean))];
+    symbols.forEach(symbol => {
+      const source = rows.find(row => field(row, 'symbol').value === symbol && field(row, 'mark').value !== '');
+      if (!source) return;
+      const mark = field(source, 'mark').value;
+      rows.forEach(row => {
+        if (field(row, 'symbol').value === symbol) {
+          field(row, 'mark').value = mark;
+          row.dataset.markAuto = row === source ? 'false' : 'true';
+        }
+      });
+    });
+  }
+
   function visibleRows(panel) {
     return allRows(panel).filter(row => !row.hidden);
   }
@@ -248,40 +293,46 @@
 
   function syncMarkPrice(panel, changedRow, changedField) {
     const rows = allRows(panel);
-    const first = rows.find(row => row.dataset.position === '1');
-    const firstSymbol = field(first, 'symbol').value;
-    const firstMark = field(first, 'mark').value;
     const updatedRows = [];
-    if (changedRow === first && changedField === 'mark') {
-      rows.slice(1).forEach(row => {
-        if (field(row, 'symbol').value === firstSymbol) {
-          const changed = field(row, 'mark').value !== firstMark || row.dataset.markAuto !== 'true';
-          field(row, 'mark').value = firstMark;
+    const symbol = field(changedRow, 'symbol').value;
+
+    if (changedField === 'mark') {
+      // The Position whose Mark Price was edited becomes the source for its Symbol group.
+      const mark = field(changedRow, 'mark').value;
+      changedRow.dataset.markAuto = 'false';
+      rows.forEach(row => {
+        if (row !== changedRow && field(row, 'symbol').value === symbol) {
+          const changed = field(row, 'mark').value !== mark || row.dataset.markAuto !== 'true';
+          field(row, 'mark').value = mark;
           row.dataset.markAuto = 'true';
           if (changed) updatedRows.push(row);
         }
       });
-    } else if (changedField === 'symbol') {
-      rows.slice(1).forEach(row => {
-        const previousMark = field(row, 'mark').value;
-        const previousAuto = row.dataset.markAuto;
-        if (row === changedRow) {
-          if (field(row, 'symbol').value === firstSymbol) {
-            field(row, 'mark').value = firstMark;
+      return updatedRows;
+    }
+
+    if (changedField === 'symbol') {
+      const isAuto = changedRow.dataset.markAuto === 'true';
+      const peer = rows.find(row => row !== changedRow && field(row, 'symbol').value === symbol && field(row, 'mark').value !== '');
+      let sourceMark = field(changedRow, 'mark').value;
+      if (peer) sourceMark = field(peer, 'mark').value;
+      else if (!peer && isAuto) sourceMark = '';
+
+      const changedSelf = field(changedRow, 'mark').value !== sourceMark;
+      field(changedRow, 'mark').value = sourceMark;
+      changedRow.dataset.markAuto = peer || isAuto ? 'true' : 'false';
+      if (changedSelf) updatedRows.push(changedRow);
+
+      if (sourceMark !== '') {
+        rows.forEach(row => {
+          if (row !== changedRow && field(row, 'symbol').value === symbol) {
+            const changed = field(row, 'mark').value !== sourceMark || row.dataset.markAuto !== 'true';
+            field(row, 'mark').value = sourceMark;
             row.dataset.markAuto = 'true';
-          } else if (row.dataset.markAuto === 'true') {
-            field(row, 'mark').value = '';
-            row.dataset.markAuto = 'false';
+            if (changed) updatedRows.push(row);
           }
-        } else if (field(row, 'symbol').value === firstSymbol) {
-          field(row, 'mark').value = firstMark;
-          row.dataset.markAuto = 'true';
-        } else if (row.dataset.markAuto === 'true') {
-          field(row, 'mark').value = '';
-          row.dataset.markAuto = 'false';
-        }
-        if (previousMark !== field(row, 'mark').value || previousAuto !== row.dataset.markAuto) updatedRows.push(row);
-      });
+        });
+      }
     }
     return updatedRows;
   }
@@ -296,15 +347,38 @@
     const maxSelect = panel.querySelector('[data-max-positions]');
     const rows = allRows(panel);
     rows.forEach(row => hydratePositionRow(panel, row));
+    initializeMarkPriceDefaults(panel);
+
+    // Restore the visible Position count from this Account's saved Position History.
+    maxSelect.value = String(getSavedMaxPositions(panel.dataset.account));
     let previousMax = Number(maxSelect.value);
 
     const updateVisibility = () => {
       const max = Number(maxSelect.value);
-      if (max > previousMax) {
+      if (max < previousMax) {
+        const previousHistory = { ...positionHistory };
+        rows.forEach(row => {
+          const positionNo = Number(row.dataset.position);
+          if (positionNo > max) delete positionHistory[historyKey(panel.dataset.account, positionNo)];
+        });
+        try {
+          persistHistory();
+          renderHistory();
+        } catch (_) {
+          positionHistory = previousHistory;
+          maxSelect.value = String(previousMax);
+          showHistoryFeedback('Unable to reduce Max Positions because Position History could not be updated.', 'error');
+          return;
+        }
+        rows.forEach(row => {
+          if (Number(row.dataset.position) > max) resetPositionRow(row);
+        });
+      } else if (max > previousMax) {
         rows.forEach(row => {
           const positionNo = Number(row.dataset.position);
           if (positionNo > previousMax && positionNo <= max) hydratePositionRow(panel, row);
         });
+        initializeMarkPriceDefaults(panel);
       }
       rows.forEach(row => { row.hidden = Number(row.dataset.position) > max; });
       previousMax = max;
@@ -320,7 +394,6 @@
         row.dataset.started = 'true';
         const affectedRows = new Set([row]);
         if (target.matches('[data-field="mark"]')) {
-          if (row.dataset.position !== '1') row.dataset.markAuto = 'false';
           syncMarkPrice(panel, row, 'mark').forEach(item => affectedRows.add(item));
           const updated = document.getElementById('lastUpdated');
           if (updated) updated.textContent = new Date().toLocaleString();
@@ -386,17 +459,20 @@
   }
 
   document.querySelector('[data-clear-history]').addEventListener('click', () => {
-    const hasRecords = Object.keys(positionHistory).length > 0;
-    if (!hasRecords) {
-      showHistoryFeedback('Position History is already empty.', 'success');
-      return;
-    }
-    if (!window.confirm('Clear Position History for all 6 Positions in Account 1 and Account 2?')) return;
     const previous = positionHistory;
     positionHistory = {};
     try {
       persistHistory();
       renderHistory();
+      document.querySelectorAll('.account-panel').forEach(panel => {
+        const maxSelect = panel.querySelector('[data-max-positions]');
+        maxSelect.value = '1';
+        // Update the panel's internal previousMax state and hide secondary rows.
+        maxSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        allRows(panel).forEach(row => resetPositionRow(row));
+        allRows(panel).forEach(row => { row.hidden = Number(row.dataset.position) > 1; });
+        refreshPanel(panel);
+      });
       showHistoryFeedback('Position History cleared for all Accounts.', 'success');
     } catch (_) {
       positionHistory = previous;

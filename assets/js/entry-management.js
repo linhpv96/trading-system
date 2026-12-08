@@ -122,9 +122,8 @@ function renderSimulationHistory() {
       [`Account ${accountNo}`, 'Account'],
       [account?.entry ? money(account.entry) : '—', 'Entry Price'],
       [Number(account?.volume) > 0 ? money(account.volume) : '—', 'Volume (USD)'],
-      [account?.date ? displayDate(account.date) : '—', 'Entry Date'],
+      [getDateValue('date' + accountNo) ? displayDate(getDateValue('date' + accountNo)) : '—', 'DCA Date'],
       [dca?.entry != null ? money(dca.entry) : '—', 'DCA Price'],
-      [dca?.date ? displayDate(dca.date) : '—', 'DCA Date'],
       [unrealizedPnl != null ? `${unrealizedPnl >= 0 ? '+' : ''}${money(unrealizedPnl)}` : '—', 'Unrealized PnL (USD)'],
       [accountSavedAt[accountNo] ? new Date(accountSavedAt[accountNo]).toLocaleString() : '—', 'Last Updated']
     ];
@@ -132,7 +131,7 @@ function renderSimulationHistory() {
       const cell = document.createElement('td');
       cell.dataset.label = label;
       cell.textContent = value;
-      if (index === 6 && unrealizedPnl != null && unrealizedPnl !== 0) cell.classList.add(unrealizedPnl > 0 ? 'positive' : 'negative');
+      if (index === 5 && unrealizedPnl != null && unrealizedPnl !== 0) cell.classList.add(unrealizedPnl > 0 ? 'positive' : 'negative');
       row.appendChild(cell);
     });
     body.appendChild(row);
@@ -169,13 +168,8 @@ function loadSimulationHistory() {
   }
 }
 function clearSimulationHistory() {
-  localStorage.removeItem(SIMULATION_HISTORY_KEY);
-  localStorage.removeItem(STORAGE_KEY);
-  LEGACY_STORAGE_KEYS.forEach(key => localStorage.removeItem(key));
-  simulationSavedAt = null;
-  accountSavedAt = {};
-  simulationHistoryCleared = true;
-  renderSimulationHistory();
+  // Clear History also resets all Account Simulation inputs to their defaults.
+  resetCampaign();
 }
 function normalizeCampaign(data) {
   if (!data || !data.accounts || !data.accounts[1]) return null;
@@ -253,26 +247,30 @@ function resetAccount(account, clearEntry = true) {
 function calculateDcaRow(account, previous) {
   if (!previous?.entry || !previous?.date) {
     $('trigger' + account).textContent = '-';
-    $('earliest' + account).textContent = '-';
-    if (account === 4) $('entry4').value = '';
+    if ($('input' + account).dataset.editing !== 'true') setDateInput('date' + account, '');
+    if (account === 4 && $('input4').dataset.editing !== 'true') $('entry4').value = '';
     return null;
   }
   const trigger = getDcaPrice(previous.entry, campaign.settings.direction, campaign.settings.dcaPercent);
   const eligibleDate = addCalendarDays(previous.date, campaign.settings.dcaDays);
   $('trigger' + account).textContent = money(trigger);
-  $('earliest' + account).textContent = displayDate(eligibleDate);
   if (account === 4) {
     const actual = campaign.accounts[4];
     if ($('input4').dataset.editing !== 'true') {
       $('entry4').value = actual?.entry ? actual.entry : '';
-      if (actual?.date) setDateInput('date4', actual.date);
+      setDateInput('date4', actual?.date || eligibleDate);
     }
     return { entry: trigger, date: eligibleDate };
   }
   const actual = campaign.accounts[account];
-  if (actual?.entry && actual?.date && $('input' + account).dataset.editing !== 'true') {
-    $('entry' + account).value = actual.entry;
-    setDateInput('date' + account, actual.date);
+  if ($('input' + account).dataset.editing !== 'true') {
+    if (actual?.entry && actual?.date) {
+      $('entry' + account).value = actual.entry;
+      setDateInput('date' + account, actual.date);
+    } else {
+      // Show the projected DCA date in this Account's Entry Date field until an actual date is entered.
+      setDateInput('date' + account, eligibleDate);
+    }
   }
   return { entry: trigger, date: eligibleDate };
 }
@@ -315,7 +313,7 @@ function calculate() {
   if (!campaign) {
     setCampaignControls(false);
     [2, 3, 4].forEach(n => {
-      $('trigger' + n).textContent = '-'; $('earliest' + n).textContent = '-';
+      $('trigger' + n).textContent = '-';
       if (n === 4) $('entry4').value = '';
     });
     syncActionStates();
@@ -359,7 +357,7 @@ function startCampaign() {
   if (leverage <= 0) { showFieldError('leverage', 'Leverage must be greater than zero.'); valid = false; }
   if (getNumber('currentPrice') <= 0) { showFieldError('currentPrice', 'Current Price is required.'); valid = false; }
   if (entry <= 0) { showFieldError('entry1', 'Entry Price is required.'); valid = false; }
-  if (!parseDate(date)) { showFieldError('date1', 'Entry Date is required. Please choose a valid date.'); valid = false; }
+  if (!parseDate(date)) { showFieldError('date1', 'DCA Date is required. Please choose a valid date.'); valid = false; }
   if (getDcaPercent() <= 0 || getDcaPercent() >= 100) { $('dcaPercent').focus(); valid = false; }
   if (!Number.isInteger(getDcaDays()) || getDcaDays() < 0) { $('dcaDays').focus(); valid = false; }
   if (!valid) return;
@@ -410,8 +408,9 @@ function enableInput(account) {
   else $('entry' + account).value = '';
   if (campaign.accounts[account]?.date) setDateInput('date' + account, campaign.accounts[account].date);
   else {
-    const parsed = parseDate($('earliest' + account).textContent);
-    setDateInput('date' + account, parsed ? dateString(parsed) : '');
+    // Keep the projected DCA date already displayed in the Entry Date field.
+    const projectedDate = getDateValue('date' + account);
+    setDateInput('date' + account, projectedDate);
   }
   setAccountButtonState(account, true);
   setAccountConfigEnabled(account, true);
@@ -444,12 +443,12 @@ function saveEntry(account) {
   clearFieldError('date' + account);
   if (!previous?.entry || !previous?.date) { alert(`Please save Account ${account - 1} before Account ${account}.`); return; }
   if (entry <= 0) { showFieldError('entry' + account, 'Entry Price is required.'); $('entry' + account).focus(); return; }
-  if (!parseDate(date)) { showFieldError('date' + account, 'Entry Date is required. Please choose a valid date.'); $('date' + account).focus(); return; }
+  if (!parseDate(date)) { showFieldError('date' + account, 'DCA Date is required. Please choose a valid date.'); $('date' + account).focus(); return; }
   if (!validateEntryAgainstDca(account)) { $('entry' + account).focus(); return; }
 
   const eligibleDate = addCalendarDays(previous.date, campaign.settings.dcaDays);
   if (date < eligibleDate) {
-    showFieldError('date' + account, `Entry Date must be on or after ${displayDate(eligibleDate)} (${campaign.settings.dcaDays} calendar days).`);
+    showFieldError('date' + account, `DCA Date must be on or after ${displayDate(eligibleDate)} (${campaign.settings.dcaDays} calendar days).`);
     $('date' + account).focus();
     return;
   }

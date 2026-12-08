@@ -1,7 +1,7 @@
 'use strict';
 const ALLOCATION_STORAGE_KEY = 'btc-profit-allocation-history-v1';
 const ALLOCATION_DRAFT_STORAGE_KEY = 'btc-profit-allocation-draft-v1';
-const DEFAULT_REINVESTMENT_RATIO = 40;
+const DEFAULT_REINVESTMENT_RATIO = 50;
 const DEFAULT_PERSONAL_RATIO = 30;
 let allocationHistory = [];
 const $ = id => document.getElementById(id);
@@ -101,6 +101,15 @@ function saveAllocationDraft() {
     reinvestmentRatio: $('reinvestmentRatio').value,
     personalRatio: $('personalRatio').value
   }));
+}
+function applyLatestHistoryProfitAsDefault() {
+  if (!allocationHistory.length) return;
+  const latest = allocationHistory[allocationHistory.length - 1];
+  const latestProfit = Number(latest && latest.profitUsd);
+  if (!Number.isFinite(latestProfit) || latestProfit <= 0) return;
+  $('availableProfit').value = String(latestProfit);
+  clearFieldError('availableProfit');
+  if (getNumber('exchangeRate') > 0 && latestProfit > 100) calculateAllocation(false);
 }
 function loadAllocationDraft() {
   try {
@@ -207,3 +216,4 @@ $('personalRatio').addEventListener('change', () => {
 updateComplementaryRatios();
 loadAllocationHistory();
 loadAllocationDraft();
+applyLatestHistoryProfitAsDefault();

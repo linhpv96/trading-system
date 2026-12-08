@@ -822,3 +822,106 @@
 .page-account-status .summary-card[hidden] {
   display: none !important;
 }
+
+/* v32: render Position History as compact two-column cards on mobile.
+   Overrides the later fixed-width history-table rule without changing data or logic. */
+@media (max-width: 600px) {
+  .page-account-status .history-table-wrapper {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+  }
+  .page-account-status .history-table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    table-layout: auto;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .page-account-status .history-table thead { display: none; }
+  .page-account-status .history-table tbody {
+    display: grid;
+    gap: 8px;
+    width: 100%;
+  }
+  .page-account-status .history-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 10px;
+    width: 100%;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #fff;
+    box-sizing: border-box;
+  }
+  .page-account-status .history-table td {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 3px;
+    width: auto !important;
+    min-width: 0;
+    padding: 2px 3px;
+    border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    text-align: left;
+    font-size: 11px;
+    line-height: 1.35;
+    box-sizing: border-box;
+  }
+  .page-account-status .history-table td::before {
+    content: attr(data-label);
+    color: #64748b;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+  .page-account-status .history-table td:nth-child(1),
+  .page-account-status .history-table td:nth-child(2) {
+    padding: 7px;
+    border-radius: 5px;
+    background: #f1f5f9;
+    font-weight: 700;
+  }
+  .page-account-status .history-table td:nth-child(10) {
+    grid-column: 1 / -1;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 7px;
+  }
+  .page-account-status .history-table tbody tr:nth-child(4) td { border-top: 0; }
+  .page-account-status .history-table .history-not-saved td { background: transparent; }
+  .page-account-status .history-table .history-not-saved td:nth-child(1),
+  .page-account-status .history-table .history-not-saved td:nth-child(2) { background: #f1f5f9; }
+  .page-account-status .history-table td.positive { color: #15803d; }
+  .page-account-status .history-table td.negative { color: #dc2626; }
+}
+
+/* v33: hide Quantity from Position Management and Position History.
+   The underlying cells remain in the DOM so existing calculations stay intact. */
+.page-account-status .position-table th:nth-child(8),
+.page-account-status .position-table td:nth-child(8),
+.page-account-status .history-table th:nth-child(8),
+.page-account-status .history-table td:nth-child(8) {
+  display: none !important;
+}
+
+/* v35: place Mark Price and Unrealized PnL side by side on mobile Position cards. */
+@media (max-width: 600px) {
+  .page-account-status .position-table td:nth-child(7) {
+    grid-column: 1;
+    min-width: 0;
+  }
+  .page-account-status .position-table td:nth-child(9) {
+    grid-column: 2;
+    min-width: 0;
+    align-items: stretch;
+    justify-content: center;
+  }
+}
