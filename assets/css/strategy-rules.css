@@ -1,62 +1,156 @@
-/* Vietnamese Strategy Rules cards */
-.page-strategy-rules .section { padding: 13px; }
-.page-strategy-rules .section h2 { margin: 0 0 14px; }
-.rules-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+/* Trading Rules page – responsive, information-dense but readable */
+.page-strategy-rules .section { padding: 16px; }
+.page-strategy-rules .rules-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:16px; }
+.page-strategy-rules .rules-heading h2 { margin:0 0 5px; }
+.page-strategy-rules .eyebrow { margin:0 0 5px; color:#64748b; font-size:10px; font-weight:800; letter-spacing:.12em; }
+.page-strategy-rules .section-intro { margin:0; color:#64748b; font-size:13px; }
+.status-note { flex:0 0 auto; display:flex; align-items:center; gap:7px; flex-wrap:wrap; padding:8px 10px; border:1px solid #e2e8f0; border-radius:8px; color:#475569; font-size:11px; font-weight:700; }
+.status-note small { display:block; width:100%; padding-left:14px; color:#64748b; font-size:10px; font-weight:400; }
+.status-dot { width:7px; height:7px; border-radius:50%; background:#d69e36; }
+.rules-overview { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin:0 0 12px; }
+.overview-item { display:flex; flex-direction:column; gap:5px; padding:10px 12px; border:1px solid #e2e8f0; border-radius:8px; background:#f8fafc; min-width:0; }
+.overview-item span { color:#64748b; font-size:10px; }
+.overview-item strong { color:#0f172a; font-size:15px; overflow-wrap:anywhere; }
+.rules-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:start; }
+.rule-card { min-width:0; padding:14px; border:1px solid #e2e8f0; border-radius:9px; background:#fff; box-shadow:0 1px 2px rgba(15,23,42,.035); }
+.rule-card-wide { grid-column:1/-1; }
+.card-heading { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+.card-heading h3 { margin:0 0 3px; color:#0f172a; font-size:15px; }
+.card-heading p { margin:0; color:#64748b; font-size:11px; }
+.section-number { display:grid; place-items:center; flex:0 0 30px; width:30px; height:30px; border-radius:8px; background:#eff6ff; color:#1d4ed8; font-size:11px; font-weight:800; }
+.rule-card ul,.rule-card ol { margin:8px 0 0; padding-left:19px; }
+.rule-card li { margin:5px 0; color:#475569; font-size:12px; line-height:1.5; }
+.rule-card li::marker { color:#94a3b8; }
+.table-wrap { width:100%; overflow-x:auto; }
+.rules-table { width:100%; border-collapse:collapse; font-size:11px; line-height:1.45; }
+.rules-table th,.rules-table td { padding:8px 9px; border-bottom:1px solid #e9eef5; text-align:left; vertical-align:top; }
+.rules-table thead th { background:#f8fafc; color:#475569; font-size:10px; font-weight:800; }
+.rules-table tbody th { background:#fbfdff; color:#475569; font-weight:700; white-space:nowrap; }
+.rules-table td { color:#334155; }
+.rules-table tr:last-child th,.rules-table tr:last-child td { border-bottom:0; }
+.account-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin-top:10px; }
+.account-grid div { display:flex; flex-direction:column; gap:3px; padding:9px; border-radius:7px; background:#f8fafc; }
+.account-grid b { color:#1e293b; font-size:11px; }
+.account-grid span { color:#64748b; font-size:10px; }
+.direction-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:10px; }
+.direction-panel { padding:10px 11px; border:1px solid #e2e8f0; border-radius:8px; min-width:0; }
+.direction-panel.long { background:#f5fbf7; border-color:#d8eee0; }
+.direction-panel.short { background:#fff8f6; border-color:#f4e0da; }
+.direction-panel h4 { display:flex; align-items:center; justify-content:space-between; margin:0; font-size:12px; }
+.direction-panel.long h4 span { color:#16804a; }
+.direction-panel.short h4 span { color:#b54732; }
+.direction-panel h4 em { color:#64748b; font-size:10px; font-style:normal; font-weight:500; }
+.direction-panel ul { margin-top:5px; }
+.direction-panel li { font-size:11px; }
+.rules-table.compact th,.rules-table.compact td { padding:7px 8px; }
+.rule-note { margin:10px 0 0; padding:9px 11px; border-left:3px solid #94a3b8; border-radius:0 6px 6px 0; background:#f8fafc; color:#475569; font-size:11px; line-height:1.5; }
+.formula-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:10px 0; }
+.formula-box { display:flex; flex-direction:column; gap:5px; min-width:0; padding:10px 11px; border-radius:7px; background:#f1f5f9; }
+.formula-box span { color:#64748b; font-size:10px; font-weight:700; }
+.formula-box strong { color:#1e293b; font-size:12px; line-height:1.45; overflow-wrap:anywhere; }
+.condition-list { display:grid; gap:7px; padding:10px; margin:10px 0; border:1px solid #dbeafe; border-radius:8px; background:#f8fbff; }
+.condition-list > b { color:#1e40af; font-size:11px; }
+.condition-list div { display:grid; grid-template-columns:95px 1fr; gap:8px; font-size:11px; }
+.condition-list div strong { color:#334155; }
+.condition-list div span { color:#64748b; }
+.tp-flow { display:flex; align-items:center; justify-content:center; gap:12px; margin:12px 0; }
+.tp-flow > div:not(.tp-arrow) { display:flex; flex-direction:column; align-items:center; gap:4px; min-width:112px; padding:12px; border:1px solid #e2e8f0; border-radius:8px; background:#f8fafc; }
+.tp-flow span { color:#64748b; font-size:10px; font-weight:800; }
+.tp-flow strong { color:#0f172a; font-size:18px; }
+.tp-flow b { color:#1d4ed8; font-size:12px; }
+.tp-flow small { color:#64748b; font-size:9px; }
+.tp-arrow { color:#94a3b8; font-size:20px; }
+.risk-callout { display:flex; flex-direction:column; gap:4px; padding:12px; border:1px solid #f3dfb6; border-radius:8px; background:#fffbf1; }
+.risk-callout span { color:#8a5b12; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; }
+.risk-callout strong { color:#7c4a0b; font-size:17px; }
+.risk-callout small { color:#8a6a3b; font-size:10px; }
+.subheading { margin:14px 0 6px; color:#334155; font-size:12px; }
+.example-box { margin-top:10px; padding:10px; border:1px solid #e2e8f0; border-radius:8px; }
+.example-box > b { color:#334155; font-size:11px; }
+.example-values { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin-top:8px; }
+.example-values span { display:flex; flex-direction:column; gap:4px; padding:7px; border-radius:6px; background:#f8fafc; color:#64748b; font-size:9px; }
+.example-values strong { color:#1e293b; font-size:11px; }
+.pending-banner { display:flex; flex-direction:column; gap:4px; padding:11px 12px; border:1px solid #f1dfb8; border-radius:8px; background:#fffbf1; }
+.pending-banner b { color:#80530e; font-size:12px; }
+.pending-banner span { color:#8a6a3b; font-size:11px; line-height:1.45; }
+.warning-note { margin-top:10px; padding:10px 11px; border-left:3px solid #d69e36; background:#fffbf1; color:#79531d; font-size:11px; line-height:1.5; }
+.check-groups { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.check-groups > div { padding:10px; border:1px solid #e8edf3; border-radius:8px; }
+.check-groups h4 { margin:0 0 7px; color:#334155; font-size:11px; }
+.check-groups label { display:flex; align-items:flex-start; gap:7px; margin:6px 0; color:#475569; font-size:11px; line-height:1.4; cursor:pointer; }
+.check-groups input { margin:1px 0 0; accent-color:#2563eb; }
+.mindset-table td:first-child { color:#64748b; }
+.mindset-table td:last-child { color:#334155; font-weight:600; }
+.principles-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; margin-top:11px; }
+.principles-grid div { display:flex; flex-direction:column; gap:5px; padding:9px; border:1px solid #e2e8f0; border-radius:7px; background:#f8fafc; min-width:0; }
+.principles-grid b { color:#2563eb; font-size:10px; }
+.principles-grid strong { color:#1e293b; font-size:10px; }
+.principles-grid span { color:#64748b; font-size:9px; line-height:1.4; }
+.core-rules { columns:2; column-gap:28px; }
+.core-rules li { break-inside:avoid; }
+.pending-card { border-color:#eadfca; }
+.pending-tag { margin-left:auto; padding:4px 8px; border-radius:20px; background:#fff7e6; color:#94620c; font-size:9px; font-weight:800; letter-spacing:.06em; }
+.pending-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.pending-grid div { display:flex; flex-direction:column; gap:4px; padding:9px 10px; border:1px solid #edf0f4; border-radius:7px; }
+.pending-grid b { color:#334155; font-size:11px; }
+.pending-grid span { color:#64748b; font-size:10px; line-height:1.45; }
+.rule-card code { padding:1px 4px; border-radius:4px; background:#f1f5f9; color:#334155; font-size:.95em; }
+@media(max-width:850px) {
+  .rules-overview { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .principles-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
-.rule-card {
-  min-width: 0;
-  padding: 12px;
-  border: 1px solid #e2e8f0;
-  border-radius: 7px;
-  background: #fff;
+@media(max-width:700px) {
+  .rules-grid { grid-template-columns:1fr; }
+  .rule-card-wide { grid-column:auto; }
+  .page-strategy-rules .rules-heading { flex-direction:column; gap:9px; }
+  .status-note { align-self:flex-start; }
 }
-.rule-card-wide { grid-column: 1 / -1; }
-.rule-card h3 { margin: 0 0 7px; color: #1e293b; font-size: 13px; }
-.rule-card ul { margin: 0; padding-left: 18px; }
-.rule-card li,
-.rule-card p { color: #475569; font-size: 13px; line-height: 1.45; margin: 3px 0; }
-.rule-card li span { color: #1f2937; font-weight: 600; }
-.rule-formula-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-.rule-formula { display: flex; flex-direction: column; gap: 4px; padding: 9px 11px; border-radius: 6px; background: #f1f5f9; }
-.rule-formula span { color: #64748b; font-size: 11px; }
-.rule-formula strong { color: #1e293b; font-size: 13px; }
-.rule-card .rule-note { margin-top: 9px; padding: 8px 10px; border-left: 3px solid #94a3b8; background: #f8fafc; }
-@media(max-width: 750px) {
-  .rules-grid { grid-template-columns: 1fr; }
-  .rule-card-wide { grid-column: auto; }
-  .rule-formula-grid { grid-template-columns: 1fr; }
+@media(max-width:520px) {
+  .page-strategy-rules .section { padding:9px !important; }
+  .rules-overview { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+  .overview-item { padding:8px; }
+  .overview-item strong { font-size:13px; }
+  .rule-card { padding:10px; }
+  .card-heading h3 { font-size:13px; }
+  .direction-grid,.check-groups,.pending-grid { grid-template-columns:1fr; }
+  .rules-table { min-width:480px; }
+  .rules-table.compact { min-width:430px; }
+  .account-grid { gap:5px; }
+  .account-grid div { padding:7px; }
+  .formula-grid { grid-template-columns:1fr; }
+  .tp-flow { gap:6px; }
+  .tp-flow > div:not(.tp-arrow) { min-width:0; flex:1; padding:9px 6px; }
+  .tp-flow strong { font-size:16px; }
+  .example-values { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .principles-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .core-rules { columns:1; }
+  .pending-tag { align-self:flex-start; }
 }
 
-@media (max-width: 600px) {
-  .page-strategy-rules .section { padding: 10px !important; }
-  .page-strategy-rules .section > h2 { margin-bottom: 10px; }
-  .rules-grid { grid-template-columns: 1fr; gap: 8px; }
-  .rule-card { padding: 10px; }
-  .rule-card h3 { font-size: 12px; }
-  .rule-card li,
-  .rule-card p { font-size: 12px; line-height: 1.4; }
-  .rule-formula-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-  .rule-formula { padding: 8px; min-width: 0; }
-  .rule-formula strong { font-size: 11px; overflow-wrap: anywhere; }
+
+/* Table of contents and section navigation */
+.page-strategy-rules { scroll-behavior:smooth; }
+.rules-layout { display:grid; grid-template-columns:220px minmax(0,1fr); gap:14px; align-items:start; }
+.rules-toc { position:sticky; top:12px; display:flex; flex-direction:column; gap:3px; padding:11px; border:1px solid #e2e8f0; border-radius:9px; background:#fff; box-shadow:0 1px 2px rgba(15,23,42,.035); }
+.toc-title { padding:3px 7px 8px; color:#64748b; font-size:9px; font-weight:800; letter-spacing:.1em; }
+.rules-toc a { display:flex; align-items:center; gap:8px; padding:8px 7px; border-radius:6px; color:#475569; text-decoration:none; font-size:11px; line-height:1.3; transition:background .15s,color .15s; }
+.rules-toc a span { flex:0 0 23px; color:#94a3b8; font-size:10px; font-weight:800; font-variant-numeric:tabular-nums; }
+.rules-toc a:hover,.rules-toc a:focus-visible { outline:none; background:#eff6ff; color:#1d4ed8; }
+.rule-card[id] { scroll-margin-top:14px; }
+.rules-grid { grid-template-columns:minmax(0,1fr); gap:12px; }
+.strategy-reference-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:10px 0; }
+.strategy-reference-grid > div { display:flex; flex-direction:column; gap:6px; padding:11px; border:1px solid #e2e8f0; border-radius:8px; background:#f8fafc; }
+.strategy-reference-grid b { color:#334155; font-size:11px; }
+.strategy-reference-grid span { color:#64748b; font-size:11px; line-height:1.45; }
+.strategy-reference-grid a { color:#1d4ed8; text-decoration:none; font-weight:700; }
+.strategy-reference-grid a:hover { text-decoration:underline; }
+@media(max-width:900px) {
+  .rules-layout { grid-template-columns:1fr; }
+  .rules-toc { position:static; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; }
+  .toc-title { grid-column:1/-1; }
 }
-
-
-/* v17: compact Strategy Rules cards for mobile. */
-@media (max-width: 600px) {
-  .page-strategy-rules .section { padding: 8px !important; }
-  .page-strategy-rules .section > h2 { font-size: 13px !important; margin-bottom: 8px; }
-  .rules-grid { gap: 6px; }
-  .rule-card { padding: 8px; border-radius: 6px; }
-  .rule-card h3 { font-size: 11px; margin-bottom: 5px; }
-  .rule-card li,
-  .rule-card p { font-size: 10px; line-height: 1.35; margin: 2px 0; }
-  .rule-card ul { padding-left: 15px; }
-  .rule-formula-grid { gap: 5px; }
-  .rule-formula { gap: 3px; padding: 6px; }
-  .rule-formula span { font-size: 9px; }
-  .rule-formula strong { font-size: 10px; }
-  .rule-card .rule-note { margin-top: 6px; padding: 6px 7px; }
+@media(max-width:520px) {
+  .rules-toc { grid-template-columns:1fr 1fr; padding:8px; }
+  .rules-toc a { padding:7px 5px; font-size:10px; }
+  .strategy-reference-grid { grid-template-columns:1fr; }
 }
