@@ -9,332 +9,143 @@
 </head>
 <body class="page-strategy-rules">
 <div class="container">
-<header>
-  <h1>TRADING SYSTEM</h1>
-</header>
+<header><h1>TRADING SYSTEM</h1></header>
 <nav class="page-tabs" aria-label="Main navigation">
   <a href="entry-management.html">01. Entry Management</a>
   <a href="profit-allocation.html">02. Profit Allocation</a>
   <a href="account-status.html">03. Account Status</a>
   <a href="strategy-rules.html">04. Trading Rules</a>
 </nav>
-
 <section class="section trading-rules">
   <div class="rules-heading">
     <div>
-      <p class="eyebrow">STRATEGY & RISK CONTROL</p>
+      <p class="eyebrow">STRATEGY & DISCIPLINE</p>
       <h2>04. TRADING RULES</h2>
-      <p class="section-intro">Bộ quy tắc giao dịch, quản lý vị thế và kiểm soát rủi ro cho BTC Futures.</p>
+      <p class="section-intro">Nguyên tắc giao dịch, chiến lược LONG / SHORT và kiểm tra trước khi vào lệnh.</p>
     </div>
-    <div class="status-note"><span class="status-dot"></span> Working version <small>Các thông số chưa chốt được đánh dấu Pending.</small></div>
-  </div>
-
-  <div class="rules-overview">
-    <div class="overview-item"><span>Asset</span><strong>BTC</strong></div>
-    <div class="overview-item"><span>Direction</span><strong>LONG / SHORT</strong></div>
-    <div class="overview-item"><span>Leverage</span><strong>3x</strong></div>
-    <div class="overview-item"><span>Accounts / Entries</span><strong>3 / 3</strong></div>
-    <div class="overview-item"><span>Volume / Entry</span><strong>1,000 USDT</strong></div>
   </div>
 
   <div class="rules-layout">
     <nav class="rules-toc" aria-label="Table of Contents">
       <div class="toc-title">TABLE OF CONTENTS</div>
-      <a href="#section-01"><span>01</span> Trading Configuration</a>
-      <a href="#section-02"><span>02</span> Principles & Discipline</a>
-      <a href="#section-03"><span>03</span> LONG / SHORT Strategy</a>
-      <a href="#section-04"><span>04</span> Adaptive DCA</a>
-      <a href="#section-05"><span>05</span> Take Profit – 70/30</a>
-      <a href="#section-06"><span>06</span> Partial SL & Buy Back</a>
-      <a href="#section-07"><span>07</span> Risk & Margin</a>
-      <a href="#section-08"><span>08</span> Pre-Trade Checklist</a>
-      <a href="#section-09"><span>09</span> Trading Mindset</a>
-      <a href="#section-10"><span>10</span> Pending Decisions</a>
+      <a href="#section-01"><span>01</span> Principles & Discipline</a>
+      <a href="#section-02"><span>02</span> LONG / SHORT Strategy</a>
+      <a href="#section-03"><span>03</span> Pre-Trade Checklist</a>
+      <a href="#section-04"><span>04</span> Trading Mindset</a>
     </nav>
 
     <div class="rules-grid">
-    <article class="rule-card" id="section-01">
-      <div class="card-heading"><span class="section-number">01</span><div><h3>Trading Configuration</h3><p>Cấu hình giao dịch & cấu trúc Campaign</p></div></div>
-      <div class="table-wrap"><table class="rules-table">
-        <tbody>
-          <tr><th>Exchange</th><td>OKX</td><th>Initial Balance</th><td>2,000 USDT</td></tr>
-          <tr><th>Asset</th><td><strong>BTC only</strong></td><th>Direction</th><td>LONG / SHORT</td></tr>
-          <tr><th>Leverage</th><td>3x</td><th>Volume / Entry</th><td>1,000 USDT</td></tr>
-          <tr><th>Margin / Entry</th><td>~333.33 USDT</td><th>Maximum Entries</th><td>3 / Campaign</td></tr>
-          <tr><th>Active Campaigns</th><td>1</td><th>Maximum Campaign Volume</th><td>3,000 USDT</td></tr>
-          <tr><th>Maximum Campaign Margin</th><td colspan="3">1,000 USDT</td></tr>
-        </tbody>
-      </table></div>
-      <div class="account-grid">
-        <div><b>Account 1</b><span>Initial Entry</span></div>
-        <div><b>Account 2</b><span>DCA Entry 1</span></div>
-        <div><b>Account 3</b><span>DCA Entry 2</span></div>
-      </div>
-      <ul>
-        <li>Mỗi Account quản lý độc lập Entry Price, Volume, PnL và Take Profit.</li>
-        <li>Entry 2 và Entry 3 không bắt buộc; không mở thêm Entry sau Entry 3.</li>
-        <li>Chỉ duy trì một Active Campaign và một Direction tại một thời điểm.</li>
-        <li>Không mở LONG và SHORT đồng thời trên BTC hoặc đổi Direction giữa Campaign.</li>
-        <li>Không tự ý tăng Volume / Leverage; kiểm tra tổng Exposure và Margin trước giao dịch.</li>
-        <li>Không sử dụng Reserve Capital để cứu vị thế.</li>
-      </ul>
-    </article>
+      <article class="rule-card" id="section-01">
+        <div class="card-heading"><span class="section-number">01</span><div><h3>Trading Principles & Discipline</h3><p>Những sai lầm cần tránh và nguyên tắc giữ kỷ luật</p></div></div>
+        <div class="table-wrap"><table class="rules-table">
+          <thead><tr><th>Sai lầm</th><th>Hành vi cần tránh</th></tr></thead>
+          <tbody>
+            <tr><td>Trading ALTCOINS</td><td>Chọn coin giảm sâu, biến động mạnh, có thể tiếp tục giảm.</td></tr>
+            <tr><td>Too Many Trading Pairs</td><td>Mở quá nhiều cặp, khó kiểm soát Volume và Exposure.</td></tr>
+            <tr><td>Increasing Volume Too Quickly</td><td>Mở nhiều vị thế trong thời gian ngắn, tiêu tốn Margin.</td></tr>
+            <tr><td>Emotional DCA</td><td>Tự đoán đáy/đỉnh, tăng Volume để cải thiện giá vốn.</td></tr>
+            <tr><td>Chasing Funding</td><td>Vào lệnh chỉ vì Funding âm/dương, bỏ qua rủi ro giá.</td></tr>
+            <tr><td>Revenge Trading</td><td>Giao dịch để gỡ lỗ, thiếu kiên nhẫn và phá vỡ kế hoạch.</td></tr>
+          </tbody>
+        </table></div>
+        <ul>
+          <li>Không Revenge Trading hoặc FOMO, không vào lệnh để gỡ vốn.</li>
+          <li>Không vào lệnh chỉ vì Funding âm/dương.</li>
+          <li>Không tăng Volume để cứu lệnh hoặc cải thiện giá vốn.</li>
+          <li>Không giao dịch khi tức giận, lo lắng hoặc chịu áp lực tài chính.</li>
+          <li>Chỉ chọn LONG hoặc SHORT khi điều kiện thị trường phù hợp; không mở đồng thời hai hướng trên BTC.</li>
+          <li>Không đảo chiều khi các vị thế của đợt giao dịch hiện tại vẫn còn mở.</li>
+          <li>Chấp nhận đứng ngoài thị trường khi không có cơ hội phù hợp và tuân thủ kế hoạch đã xác định.</li>
+        </ul>
+      </article>
 
-    <article class="rule-card" id="section-02">
-      <div class="card-heading"><span class="section-number">02</span><div><h3>Trading Principles & Discipline</h3><p>Sai lầm cần tránh và nguyên tắc kỷ luật</p></div></div>
-      <div class="table-wrap"><table class="rules-table">
-        <thead><tr><th>Sai lầm</th><th>Hành vi cần tránh</th></tr></thead>
-        <tbody>
-          <tr><td>Trading ALTCOINS</td><td>Chọn coin giảm sâu, biến động mạnh, có thể tiếp tục giảm.</td></tr>
-          <tr><td>Too Many Trading Pairs</td><td>Mở quá nhiều cặp, khó kiểm soát Volume và Exposure.</td></tr>
-          <tr><td>Increasing Volume Too Quickly</td><td>Mở nhiều vị thế trong thời gian ngắn, tiêu tốn Margin.</td></tr>
-          <tr><td>Emotional DCA</td><td>Tự đoán đáy/đỉnh, tăng Volume để cải thiện giá vốn.</td></tr>
-          <tr><td>Chasing Funding</td><td>Vào lệnh chỉ vì Funding âm/dương, bỏ qua rủi ro giá.</td></tr>
-          <tr><td>Revenge Trading</td><td>Giao dịch để gỡ lỗ, thiếu kiên nhẫn và phá vỡ kế hoạch.</td></tr>
-        </tbody>
-      </table></div>
-      <ul>
-        <li>Không Revenge Trading hoặc FOMO; không vào lệnh để gỡ vốn.</li>
-        <li>Không vào lệnh chỉ vì Funding âm/dương.</li>
-        <li>Không tăng Volume để cứu lệnh hoặc cải thiện giá vốn.</li>
-        <li>Không giao dịch khi tức giận, lo lắng hoặc chịu áp lực tài chính.</li>
-        <li>Không mở Campaign mới chỉ vì Campaign trước vừa đóng.</li>
-        <li>Chấp nhận đứng ngoài thị trường khi không có cơ hội phù hợp; tuân thủ kế hoạch đã xác định.</li>
-      </ul>
-    </article>
-
-    <article class="rule-card" id="section-03">
-      <div class="card-heading"><span class="section-number">03</span><div><h3>LONG / SHORT Entry Strategy</h3><p>Điều kiện thị trường và tín hiệu vào lệnh</p></div></div>
-      <div class="direction-grid">
-        <div class="direction-panel long">
-          <h4><span>LONG</span><em>Bullish</em></h4>
-          <ul>
-            <li>Ưu tiên thị trường có xu hướng tăng.</li>
-            <li>Chờ Pullback về Support và xác nhận lực mua.</li>
-            <li>Không LONG chỉ vì giá giảm sâu hoặc Funding âm.</li>
-            <li>Không LONG khi xu hướng giảm mạnh chưa có tín hiệu đảo chiều; khi muốn gỡ lỗ hoặc Campaign đã chạm Risk Limit.</li>
-          </ul>
+      <article class="rule-card" id="section-02">
+        <div class="card-heading"><span class="section-number">02</span><div><h3>LONG / SHORT Entry Strategy</h3><p>Điều kiện thị trường và tín hiệu vào lệnh</p></div></div>
+        <div class="direction-grid">
+          <div class="direction-panel long">
+            <h4><span>LONG</span><em>Bullish</em></h4>
+            <ul>
+              <li>Ưu tiên khi thị trường có xu hướng tăng.</li>
+              <li>Chờ Pullback về vùng hỗ trợ (Support) và xác nhận lực mua.</li>
+              <li>Không LONG chỉ vì giá giảm sâu hoặc Funding âm.</li>
+              <li>Không LONG khi xu hướng giảm mạnh chưa có tín hiệu đảo chiều hoặc khi mục đích là gỡ lỗ.</li>
+            </ul>
+          </div>
+          <div class="direction-panel short">
+            <h4><span>SHORT</span><em>Bearish</em></h4>
+            <ul>
+              <li>Ưu tiên khi thị trường có xu hướng giảm.</li>
+              <li>Chờ Retest vùng kháng cự (Resistance) và xác nhận lực bán.</li>
+              <li>Không SHORT chỉ vì giá tăng mạnh hoặc Funding dương.</li>
+              <li>Không SHORT khi xu hướng tăng mạnh chưa có tín hiệu đảo chiều hoặc khi mục đích là gỡ lỗ.</li>
+            </ul>
+          </div>
         </div>
-        <div class="direction-panel short">
-          <h4><span>SHORT</span><em>Bearish</em></h4>
-          <ul>
-            <li>Ưu tiên thị trường có xu hướng giảm.</li>
-            <li>Chờ Retest Resistance và xác nhận lực bán.</li>
-            <li>Không SHORT chỉ vì giá tăng mạnh hoặc Funding dương.</li>
-            <li>Không SHORT khi xu hướng tăng mạnh chưa có tín hiệu đảo chiều; khi muốn gỡ lỗ hoặc Campaign đã chạm Risk Limit.</li>
-          </ul>
+        <p class="rule-note">Trước mỗi Entry, xác định mức giá vào lệnh, Take Profit, Stop Loss và Risk/Reward. Các điều kiện DCA, Take Profit và quản lý rủi ro được thực hiện theo quy tắc tương ứng trong hệ thống.</p>
+      </article>
+
+      <article class="rule-card" id="section-03">
+        <div class="card-heading"><span class="section-number">03</span><div><h3>Pre-Trade Checklist</h3><p>Kiểm tra trước mọi Entry, bao gồm cả các lần DCA</p></div></div>
+        <div class="check-groups">
+          <div class="check-group">
+            <h4><span>A</span> Market Conditions</h4>
+            <label><input type="checkbox"><span>Asset là BTC.</span></label>
+            <label><input type="checkbox"><span>Đã đánh giá xu hướng và điều kiện thị trường.</span></label>
+            <label><input type="checkbox"><span>Có tín hiệu Entry phù hợp với LONG / SHORT.</span></label>
+            <label><input type="checkbox"><span>Không vào lệnh chỉ vì giá tăng/giảm quá sâu.</span></label>
+          </div>
+          <div class="check-group">
+            <h4><span>B</span> Trading Plan</h4>
+            <label><input type="checkbox"><span>Entry nằm trong kế hoạch đã xác định.</span></label>
+            <label><input type="checkbox"><span>Volume đúng 1,000 USDT và Leverage 3x.</span></label>
+            <label><input type="checkbox"><span>Nếu DCA: đã đạt Trigger và đủ 72 giờ.</span></label>
+            <label><input type="checkbox"><span>Đã xác định Take Profit và Stop Loss.</span></label>
+            <label><input type="checkbox"><span>Số Entry không vượt giới hạn cho phép.</span></label>
+          </div>
+          <div class="check-group">
+            <h4><span>C</span> Risk Management</h4>
+            <label><input type="checkbox"><span>Tổng Exposure và Margin nằm trong giới hạn.</span></label>
+            <label><input type="checkbox"><span>Giới hạn thua lỗ của đợt giao dịch chưa đạt ngưỡng.</span></label>
+            <label><input type="checkbox"><span>Daily / Weekly Loss Limit chưa đạt ngưỡng.</span></label>
+            <label><input type="checkbox"><span>Drawdown chưa chạm ngưỡng khóa giao dịch.</span></label>
+            <label><input type="checkbox"><span>DCA / Buy Back không vi phạm Risk Limit.</span></label>
+          </div>
+          <div class="check-group">
+            <h4><span>D</span> Emotional Control</h4>
+            <label><input type="checkbox"><span>Không vào lệnh để gỡ lỗ.</span></label>
+            <label><input type="checkbox"><span>Không bị ảnh hưởng bởi FOMO.</span></label>
+            <label><input type="checkbox"><span>Không vào lệnh chỉ vì Funding.</span></label>
+            <label><input type="checkbox"><span>Không tăng Volume vì đang thua lỗ.</span></label>
+            <label><input type="checkbox"><span>Bình tĩnh và sẵn sàng chấp nhận rủi ro.</span></label>
+          </div>
         </div>
-      </div>
-      <div class="strategy-reference-grid">
-        <div><b>Entry Setup</b><span>LONG: Pullback to Support + Confirmation</span><span>SHORT: Retest Resistance + Confirmation</span></div>
-        <div><b>Detailed Rules</b><span>DCA Trigger & timing: <a href="#section-04">Section 04</a></span><span>Take Profit: <a href="#section-05">Section 05</a></span><span>Stop Loss & Risk Limit: <a href="#section-06">Section 06</a> and <a href="#section-07">Section 07</a></span></div>
-      </div>
-      <p class="rule-note">Xác định Entry và Risk/Reward trước khi vào lệnh. Không bắt buộc phải có vị thế; không đổi Direction trong Campaign.</p>
-    </article>
+      </article>
 
-    <article class="rule-card" id="section-04">
-      <div class="card-heading"><span class="section-number">04</span><div><h3>Adaptive DCA Strategy</h3><p>DCA Deviation theo vùng giá BTC</p></div></div>
-      <div class="table-wrap"><table class="rules-table">
-        <thead><tr><th>BTC Price tại Entry gần nhất</th><th>DCA Deviation</th></tr></thead>
-        <tbody>
-          <tr><td>Trên $80K</td><td><strong>15%</strong></td></tr>
-          <tr><td>$60K – $80K</td><td><strong>10%</strong></td></tr>
-          <tr><td>$40K – $60K</td><td><strong>5%</strong></td></tr>
-          <tr><td>Dưới hoặc bằng $40K</td><td><strong>5%</strong></td></tr>
-        </tbody>
-      </table></div>
-      <ul>
-        <li>DCA Zone Reference: <code>Entry</code>.</li>
-        <li>Xác định DCA % theo giá BTC tại thời điểm Entry gần nhất được khớp.</li>
-        <li>Khóa DCA % cho lần DCA tiếp theo; không thay đổi trong thời gian chờ.</li>
-      </ul>
-      <div class="formula-grid">
-        <div class="formula-box"><span>LONG</span><strong>Trigger = Last Entry × (1 − DCA%)</strong></div>
-        <div class="formula-box"><span>SHORT</span><strong>Trigger = Last Entry × (1 + DCA%)</strong></div>
-      </div>
-      <div class="condition-list">
-        <b>Hai điều kiện bắt buộc đồng thời</b>
-        <div><strong>01 · Price</strong><span>Giá đạt DCA Trigger so với Entry gần nhất.</span></div>
-        <div><strong>02 · Time</strong><span>Đã đủ tối thiểu 72 giờ từ thời điểm Entry gần nhất được khớp.</span></div>
-      </div>
-      <ul>
-        <li>Nếu giá chạm ngưỡng trước 72 giờ, tiếp tục chờ đủ thời gian.</li>
-        <li>Nếu đủ 72 giờ nhưng giá chưa đạt ngưỡng, tiếp tục chờ giá.</li>
-        <li>Nếu ngày thứ 4 hoặc 5 mới đạt điều kiện giá, thực hiện ngay nếu Risk Limits vẫn được đáp ứng.</li>
-        <li>Reset bộ đếm sau mỗi Entry mới; tính từ thời điểm khớp thực tế.</li>
-        <li>Mỗi Entry chỉ kích hoạt DCA một lần. Entry 2/3 là tùy chọn.</li>
-        <li>Không DCA chỉ vì giá đi ngược dự đoán. Risk Limit ưu tiên hơn DCA và Buy Back.</li>
-      </ul>
-    </article>
-
-    <article class="rule-card" id="section-05">
-      <div class="card-heading"><span class="section-number">05</span><div><h3>Take Profit Strategy – 70/30</h3><p>Mỗi Account quản lý TP độc lập</p></div></div>
-      <div class="tp-flow">
-        <div><span>TP1</span><strong>±5%</strong><b>Đóng 70%</b><small>Tính từ Entry Price</small></div>
-        <div class="tp-arrow">→</div>
-        <div><span>TP2</span><strong>±5% tiếp</strong><b>Đóng 30%</b><small>Tính từ TP1</small></div>
-      </div>
-      <div class="table-wrap"><table class="rules-table compact">
-        <thead><tr><th>Direction</th><th>TP1</th><th>TP2 so với Entry ban đầu</th></tr></thead>
-        <tbody>
-          <tr><td>LONG</td><td>+5%</td><td>+10.25%</td></tr>
-          <tr><td>SHORT</td><td>−5%</td><td>−9.75%</td></tr>
-        </tbody>
-      </table></div>
-      <ul>
-        <li>Không dùng giá trung bình toàn Campaign để tính TP riêng từng Account.</li>
-        <li>Sau Buy Back, tính lại Average Entry của Account 1 và thiết lập lại TP1/TP2.</li>
-        <li>TP là mục tiêu giá, chưa bao gồm Trading Fees, Funding Fees và Slippage.</li>
-      </ul>
-    </article>
-
-    <article class="rule-card" id="section-06">
-      <div class="card-heading"><span class="section-number">06</span><div><h3>Partial Stop Loss & Buy Back</h3><p>Quy tắc riêng cho Account 1</p></div></div>
-      <div class="risk-callout">
-        <span>Partial Stop Loss Trigger</span>
-        <strong>Campaign Loss Limit</strong>
-        <small>Thay thế ngưỡng cố định Account 1 PnL = −100 USD.</small>
-      </div>
-      <ul>
-        <li>Khi Campaign Loss Limit đạt ngưỡng, đóng 50% Volume ban đầu của Account 1 nếu Partial SL chưa được thực hiện.</li>
-        <li>Giữ 50% vị thế còn lại; không tự động đóng phần này.</li>
-      </ul>
-      <h4 class="subheading">Buy Back tại Entry 3</h4>
-      <ul>
-        <li>Điều kiện gốc: BTC giảm về Entry Price của Account 3 thì mua bổ sung vào Account 1.</li>
-        <li>Buy Back Volume = <code>2 × Volume 50% còn lại</code>.</li>
-        <li>Không tạo Account/Entry mới; không tính là Entry 4.</li>
-        <li>Không thực hiện Buy Back nếu Campaign Loss Limit đã chạm hoặc vi phạm Risk/Margin Limit.</li>
-      </ul>
-      <div class="example-box"><b>Ví dụ Volume</b><div class="example-values"><span>Ban đầu <strong>1 BTC</strong></span><span>Partial SL <strong>−0.5 BTC</strong></span><span>Còn lại <strong>0.5 BTC</strong></span><span>Buy Back <strong>+1 BTC</strong></span><span>Tổng mới <strong>1.5 BTC</strong></span></div></div>
-      <h4 class="subheading">Cập nhật Average Entry & TP sau Buy Back</h4>
-      <div class="formula-box"><span>Average Entry</span><strong>(Remaining Volume × Remaining Entry Price + Buy Back Volume × Buy Back Price) / Total Volume</strong></div>
-      <div class="formula-grid">
-        <div class="formula-box"><span>TP1 – LONG</span><strong>Average Entry × 1.05</strong></div>
-        <div class="formula-box"><span>TP2 – LONG</span><strong>TP1 × 1.05</strong></div>
-      </div>
-      <p class="rule-note">Hủy hoặc điều chỉnh TP cũ trước khi thiết lập TP mới theo Average Entry vừa tính.</p>
-    </article>
-
-    <article class="rule-card" id="section-07">
-      <div class="card-heading"><span class="section-number">07</span><div><h3>Risk & Margin Management</h3><p>Giới hạn lỗ, Drawdown và Exposure</p></div></div>
-      <div class="pending-banner"><b>Campaign Loss Limit: phụ thuộc Balance</b><span>Công thức nhân/tỷ lệ chính xác chưa được xác nhận. Không mặc định 60 USDT hoặc 2% Balance.</span></div>
-      <h4 class="subheading">Cách tính Campaign PnL</h4>
-      <div class="formula-box"><span>Campaign Net PnL</span><strong>Total Realized PnL + Total Unrealized PnL</strong></div>
-      <div class="formula-box"><span>Campaign Loss</span><strong>max(0, −Campaign Net PnL)</strong></div>
-      <ul>
-        <li>Realized PnL: tổng PnL đã thực hiện từ các vị thế thuộc Campaign hiện tại.</li>
-        <li>Unrealized PnL: tổng PnL chưa thực hiện của tất cả vị thế còn mở trong Campaign.</li>
-        <li>Bỏ qua Trading Fees và Funding Fees theo quyết định hiện tại.</li>
-        <li>Tính nhất quán trên toàn Campaign, không chỉ riêng một Account.</li>
-      </ul>
-      <h4 class="subheading">Khi Campaign Loss Limit đạt ngưỡng</h4>
-      <ol>
-        <li>Dừng mở Entry mới.</li>
-        <li>Dừng toàn bộ DCA và Buy Back.</li>
-        <li>Thực hiện Partial SL Account 1 (đóng 50% Volume ban đầu) nếu chưa thực hiện.</li>
-        <li>Giữ 50% Account 1 còn lại, không tự động đóng.</li>
-        <li>Không mở Campaign mới khi Campaign hiện tại vẫn đang hoạt động.</li>
-        <li>Tiếp tục theo dõi Exposure còn lại theo quy tắc quản lý vị thế được xác nhận.</li>
-      </ol>
-      <div class="warning-note"><b>Lưu ý quan trọng:</b> Partial SL chỉ giảm Exposure, không đảm bảo khoản lỗ được giới hạn tại Campaign Loss Limit. Phần vị thế còn mở vẫn có thể tiếp tục phát sinh lỗ. Đây là ngưỡng kích hoạt kiểm soát rủi ro, không phải mức lỗ tối đa được bảo đảm.</div>
-      <h4 class="subheading">Các Risk Limit đề xuất – cần Backtest & xác nhận</h4>
-      <div class="table-wrap"><table class="rules-table compact">
-        <thead><tr><th>Risk Control</th><th>Proposed Limit</th></tr></thead>
-        <tbody>
-          <tr><td>Maximum Drawdown</td><td>200 USDT (10% Initial Balance)</td></tr>
-          <tr><td>Maximum Daily Loss</td><td>60 USDT</td></tr>
-          <tr><td>Maximum Weekly Loss</td><td>100 USDT</td></tr>
-          <tr><td>Soft / Hard Drawdown</td><td>100 / 200 USDT</td></tr>
-          <tr><td>Consecutive Losing Campaigns</td><td>2</td></tr>
-          <tr><td>Cooldown after 2 losses</td><td>48 hours</td></tr>
-        </tbody>
-      </table></div>
-      <ul>
-        <li>Chạm Soft Drawdown: dừng mở Campaign mới và review chiến lược.</li>
-        <li>Chạm Hard Drawdown: dừng giao dịch mới, giảm/đóng rủi ro có kiểm soát và khóa hệ thống để review.</li>
-        <li>Đòn bẩy cố định 3x; duy trì Hard Margin Limit.</li>
-        <li>Không mở Entry hoặc Buy Back nếu vượt Margin Budget / Hard Margin Limit.</li>
-        <li>Kiểm tra tổng Margin trước giao dịch và kiểm soát Exposure toàn Campaign.</li>
-      </ul>
-    </article>
-
-    <article class="rule-card" id="section-08">
-      <div class="card-heading"><span class="section-number">08</span><div><h3>Pre-Trade Checklist</h3><p>Hoàn thành trước mọi Entry, bao gồm DCA Entry 2 và 3</p></div></div>
-      <div class="check-groups">
-        <div><h4>A. Market Conditions</h4>
-          <label><input type="checkbox"> Asset là BTC.</label>
-          <label><input type="checkbox"> Đã đánh giá xu hướng và điều kiện thị trường.</label>
-          <label><input type="checkbox"> Có tín hiệu Entry phù hợp với LONG/SHORT.</label>
-          <label><input type="checkbox"> Không vào lệnh chỉ vì giá tăng/giảm quá sâu.</label>
+      <article class="rule-card" id="section-04">
+        <div class="card-heading"><span class="section-number">04</span><div><h3>Trading Mindset</h3><p>Thay đổi tư duy và xây dựng nguyên tắc giao dịch dài hạn</p></div></div>
+        <div class="table-wrap"><table class="rules-table mindset-table">
+          <thead><tr><th>Tư duy cũ</th><th>Tư duy cần thay đổi</th></tr></thead>
+          <tbody>
+            <tr><td>Coin giảm sâu là cơ hội LONG.</td><td>Giá giảm không đồng nghĩa với giá rẻ.</td></tr>
+            <tr><td>Funding âm là cơ hội kiếm tiền thụ động.</td><td>Funding chỉ là một thành phần trong tổng lợi nhuận và rủi ro.</td></tr>
+            <tr><td>Giá đi ngược thì tiếp tục DCA.</td><td>DCA chỉ khi điều kiện chiến lược được đáp ứng.</td></tr>
+            <tr><td>Tăng Volume để nhanh chóng hồi vốn.</td><td>Không tăng Volume để cứu một quyết định sai.</td></tr>
+            <tr><td>Phải gỡ lại số tiền đã mất.</td><td>Không có nghĩa vụ phải lấy lại tiền trong một khoảng thời gian nhất định.</td></tr>
+            <tr><td>Phải giao dịch thường xuyên.</td><td>Không giao dịch cũng là một quyết định.</td></tr>
+            <tr><td>Nhiều Trading Pairs giúp tăng cơ hội.</td><td>Tập trung vào cơ hội chất lượng và kiểm soát được rủi ro.</td></tr>
+            <tr><td>Sợ bỏ lỡ một đợt tăng/giảm giá.</td><td>Cơ hội tiếp theo luôn có thể xuất hiện.</td></tr>
+            <tr><td>Phải giữ lệnh đến khi hòa vốn.</td><td>Chấp nhận Stop Loss là một phần của giao dịch.</td></tr>
+            <tr><td>Một đợt giao dịch thua nghĩa là chiến lược thất bại.</td><td>Đánh giá chiến lược trên một chuỗi giao dịch đủ lớn.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="principles-grid">
+          <div><b>01</b><strong>Protect Capital First</strong><span>Bảo vệ vốn trước khi tối đa hóa lợi nhuận.</span></div>
+          <div><b>02</b><strong>No Trade Is Also a Trade</strong><span>Không giao dịch khi không có cơ hội phù hợp.</span></div>
+          <div><b>03</b><strong>Accept the Loss</strong><span>Chấp nhận thua lỗ, không chống lại thị trường.</span></div>
+          <div><b>04</b><strong>Follow the Plan</strong><span>Không thay đổi chiến lược vì cảm xúc.</span></div>
+          <div><b>05</b><strong>Think Long-Term</strong><span>Đánh giá hiệu quả trên một chuỗi giao dịch.</span></div>
         </div>
-        <div><h4>B. Trading Plan</h4>
-          <label><input type="checkbox"> Entry nằm trong kế hoạch đã xác định.</label>
-          <label><input type="checkbox"> Volume 1,000 USDT và Leverage 3x.</label>
-          <label><input type="checkbox"> Nếu DCA: đạt Trigger và đủ 72 giờ.</label>
-          <label><input type="checkbox"> Đã xác định TP và Stop Loss.</label>
-          <label><input type="checkbox"> Số Entry không vượt giới hạn Campaign.</label>
-        </div>
-        <div><h4>C. Risk Management</h4>
-          <label><input type="checkbox"> Exposure và Margin nằm trong giới hạn.</label>
-          <label><input type="checkbox"> Campaign Loss Limit chưa đạt ngưỡng.</label>
-          <label><input type="checkbox"> Daily / Weekly Loss Limit chưa đạt ngưỡng.</label>
-          <label><input type="checkbox"> Drawdown chưa chạm ngưỡng khóa giao dịch.</label>
-          <label><input type="checkbox"> DCA / Buy Back không vi phạm Risk Limit.</label>
-        </div>
-        <div><h4>D. Emotional Control</h4>
-          <label><input type="checkbox"> Không vào lệnh để gỡ lỗ.</label>
-          <label><input type="checkbox"> Không bị ảnh hưởng bởi FOMO.</label>
-          <label><input type="checkbox"> Không vào lệnh chỉ vì Funding.</label>
-          <label><input type="checkbox"> Không tăng Volume vì đang thua lỗ.</label>
-          <label><input type="checkbox"> Bình tĩnh và sẵn sàng chấp nhận rủi ro.</label>
-        </div>
-      </div>
-      <p class="rule-note">Không xác nhận Entry nếu chưa hoàn thành các điều kiện bắt buộc. Checklist không được phép ghi đè Risk Limit.</p>
-    </article>
-
-    <article class="rule-card" id="section-09">
-      <div class="card-heading"><span class="section-number">09</span><div><h3>Trading Mindset</h3><p>Tư duy cần thay đổi & nguyên tắc cốt lõi</p></div></div>
-      <div class="table-wrap"><table class="rules-table mindset-table">
-        <thead><tr><th>Tư duy cũ</th><th>Tư duy cần thay đổi</th></tr></thead>
-        <tbody>
-          <tr><td>Coin giảm sâu là cơ hội LONG.</td><td>Giá giảm không đồng nghĩa với giá rẻ.</td></tr>
-          <tr><td>Funding âm là cơ hội kiếm tiền thụ động.</td><td>Funding chỉ là một thành phần trong tổng lợi nhuận và rủi ro.</td></tr>
-          <tr><td>Giá đi ngược thì tiếp tục DCA.</td><td>DCA chỉ khi điều kiện chiến lược được đáp ứng.</td></tr>
-          <tr><td>Tăng Volume để nhanh chóng hồi vốn.</td><td>Không tăng Volume để cứu một quyết định sai.</td></tr>
-          <tr><td>Phải gỡ lại số tiền đã mất.</td><td>Không có nghĩa vụ phải lấy lại tiền trong một khoảng thời gian nhất định.</td></tr>
-          <tr><td>Phải giao dịch thường xuyên.</td><td>Không giao dịch cũng là một quyết định.</td></tr>
-          <tr><td>Nhiều Trading Pairs giúp tăng cơ hội.</td><td>Tập trung vào cơ hội chất lượng và kiểm soát được rủi ro.</td></tr>
-          <tr><td>Sợ bỏ lỡ một đợt tăng/giảm giá.</td><td>Cơ hội tiếp theo luôn có thể xuất hiện.</td></tr>
-          <tr><td>Phải giữ lệnh đến khi hòa vốn.</td><td>Chấp nhận Stop Loss là một phần của giao dịch.</td></tr>
-          <tr><td>Một Campaign thua nghĩa là chiến lược thất bại.</td><td>Đánh giá chiến lược trên một chuỗi giao dịch đủ lớn.</td></tr>
-        </tbody>
-      </table></div>
-      <div class="principles-grid">
-        <div><b>01</b><strong>Protect Capital First</strong><span>Bảo vệ vốn trước khi tối đa hóa lợi nhuận.</span></div>
-        <div><b>02</b><strong>No Trade Is Also a Trade</strong><span>Không giao dịch khi không có cơ hội phù hợp.</span></div>
-        <div><b>03</b><strong>Accept the Loss</strong><span>Chấp nhận thua lỗ, không chống lại thị trường.</span></div>
-        <div><b>04</b><strong>Follow the Plan</strong><span>Không thay đổi chiến lược vì cảm xúc.</span></div>
-        <div><b>05</b><strong>Think Long-Term</strong><span>Đánh giá hiệu quả trên một chuỗi giao dịch.</span></div>
-      </div>
-      <p class="rule-note">Các quy tắc vận hành cụ thể được đặt tại từng mục tương ứng; Checklist ở Section 08 là bước kiểm tra bắt buộc trước mỗi Entry.</p>
-    </article>
-
-    <article class="rule-card rule-card-wide pending-card" id="section-10">
-      <div class="card-heading"><span class="section-number">10</span><div><h3>Pending Parameters & Decisions</h3><p>Các thông số cần xác nhận trước khi xem chiến lược là bản chính thức</p></div><span class="pending-tag">PENDING</span></div>
-      <div class="pending-grid">
-        <div><b>01 · Campaign Loss Limit Formula</b><span>Xác nhận công thức theo Balance. Chưa xác định là 2% Balance hay một hệ số khác.</span></div>
-        <div><b>02 · Balance Reference</b><span>Dùng Balance đầu Campaign hay Balance/Equity hiện tại? Thời điểm cập nhật?</span></div>
-        <div><b>03 · Partial Stop Loss Execution</b><span>Xác định cách khớp lệnh và loại Order khi Campaign Loss Limit đạt ngưỡng.</span></div>
-        <div><b>04 · Remaining Account 1 Position</b><span>Đã thống nhất giữ 50% còn lại, không tự động đóng; điều kiện thoát cuối cùng chưa xác định.</span></div>
-        <div><b>05 · Other Risk Limits</b><span>Xác nhận Maximum Drawdown, Daily Loss, Weekly Loss và Cooldown.</span></div>
-        <div><b>06 · Drawdown Calculation</b><span>Soft/Hard Drawdown tính từ Initial Balance, Peak Balance hay mốc khác?</span></div>
-        <div><b>07 · Margin Limit</b><span>Xác nhận tổng Margin Limit và phân bổ cho từng Account.</span></div>
-        <div><b>08 · DCA Price Reference</b><span>Mark Price hay giá đóng cửa nến 4H?</span></div>
-        <div><b>09 · Campaign Lifecycle</b><span>Điều kiện kết thúc Campaign và bắt đầu Campaign mới.</span></div>
-        <div><b>10 · Risk Monitoring Scope</b><span>Xác định mốc bắt đầu/kết thúc cộng dồn Realized PnL của Campaign.</span></div>
-      </div>
-    </article>
+      </article>
     </div>
   </div>
 </section>
