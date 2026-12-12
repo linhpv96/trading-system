@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>04. Trading Rules | TRADING SYSTEM</title>
+<title>01. Trading Rules | TRADING SYSTEM</title>
 <link rel="stylesheet" href="../assets/css/common.css">
 <link rel="stylesheet" href="../assets/css/strategy-rules.css">
 </head>
@@ -11,17 +11,15 @@
 <div class="container">
 <header><h1>TRADING SYSTEM</h1></header>
 <nav class="page-tabs" aria-label="Main navigation">
-  <a href="entry-management.html">01. Entry Management</a>
-  <a href="profit-allocation.html">02. Profit Allocation</a>
-  <a href="account-status.html">03. Account Status</a>
-  <a href="strategy-rules.html">04. Trading Rules</a>
+  <a href="strategy-rules.html">01. Trading Rules</a>
+  <a href="entry-management.html">02. Entry Management</a>
+  <a href="profit-allocation.html">03. Profit Allocation</a>
+  <a href="account-status.html">04. Account Status</a>
 </nav>
 <section class="section trading-rules">
   <div class="rules-heading">
     <div>
-      <p class="eyebrow">STRATEGY & DISCIPLINE</p>
-      <h2>04. TRADING RULES</h2>
-      <p class="section-intro">Nguyên tắc giao dịch, chiến lược LONG / SHORT và kiểm tra trước khi vào lệnh.</p>
+      <h2>01. TRADING RULES</h2>
     </div>
   </div>
 
@@ -32,6 +30,7 @@
       <a href="#section-02"><span>02</span> LONG / SHORT Strategy</a>
       <a href="#section-03"><span>03</span> Pre-Trade Checklist</a>
       <a href="#section-04"><span>04</span> Trading Mindset</a>
+      <a href="#section-05"><span>05</span> Loss History</a>
     </nav>
 
     <div class="rules-grid">
@@ -53,14 +52,14 @@
           <li>Không vào lệnh chỉ vì Funding âm/dương.</li>
           <li>Không tăng Volume để cứu lệnh hoặc cải thiện giá vốn.</li>
           <li>Không giao dịch khi tức giận, lo lắng hoặc chịu áp lực tài chính.</li>
-          <li>Chỉ chọn LONG hoặc SHORT khi điều kiện thị trường phù hợp; không mở đồng thời hai hướng trên BTC.</li>
+          <li>Chỉ chọn LONG hoặc SHORT khi phù hợp với điều kiện thị trường. Không mở đồng thời hai hướng.</li>
           <li>Không đảo chiều khi các vị thế của đợt giao dịch hiện tại vẫn còn mở.</li>
           <li>Chấp nhận đứng ngoài thị trường khi không có cơ hội phù hợp và tuân thủ kế hoạch đã xác định.</li>
         </ul>
       </article>
 
       <article class="rule-card" id="section-02">
-        <div class="card-heading"><span class="section-number">02</span><div><h3>LONG / SHORT Entry Strategy</h3><p>Điều kiện thị trường và tín hiệu vào lệnh</p></div></div>
+        <div class="card-heading"><span class="section-number">02</span><div><h3>LONG / SHORT Entry Strategy</h3></div></div>
         <div class="direction-grid">
           <div class="direction-panel long">
             <h4><span>LONG</span><em>Bullish</em></h4>
@@ -81,15 +80,14 @@
             </ul>
           </div>
         </div>
-        <p class="rule-note">Trước mỗi Entry, xác định mức giá vào lệnh, Take Profit, Stop Loss và Risk/Reward. Các điều kiện DCA, Take Profit và quản lý rủi ro được thực hiện theo quy tắc tương ứng trong hệ thống.</p>
       </article>
 
       <article class="rule-card" id="section-03">
-        <div class="card-heading"><span class="section-number">03</span><div><h3>Pre-Trade Checklist</h3><p>Kiểm tra trước mọi Entry, bao gồm cả các lần DCA</p></div></div>
+        <div class="card-heading"><span class="section-number">03</span><div><h3>Pre-Trade Checklist</h3></div></div>
         <div class="check-groups">
           <div class="check-group">
             <h4><span>A</span> Market Conditions</h4>
-            <label><input type="checkbox"><span>Asset là BTC.</span></label>
+            <label><input type="checkbox"><span>Tài sản giao dịch thuộc danh sách cho phép: BTC, ETH hoặc XAU.</span></label>
             <label><input type="checkbox"><span>Đã đánh giá xu hướng và điều kiện thị trường.</span></label>
             <label><input type="checkbox"><span>Có tín hiệu Entry phù hợp với LONG / SHORT.</span></label>
             <label><input type="checkbox"><span>Không vào lệnh chỉ vì giá tăng/giảm quá sâu.</span></label>
@@ -97,18 +95,18 @@
           <div class="check-group">
             <h4><span>B</span> Trading Plan</h4>
             <label><input type="checkbox"><span>Entry nằm trong kế hoạch đã xác định.</span></label>
-            <label><input type="checkbox"><span>Volume đúng 1,000 USDT và Leverage 3x.</span></label>
-            <label><input type="checkbox"><span>Nếu DCA: đã đạt Trigger và đủ 72 giờ.</span></label>
+            <label><input type="checkbox"><span>Volume được tính theo Balance; Leverage cố định ở mức 3x.</span></label>
+            <label><input type="checkbox"><span>Nếu thực hiện DCA, giá phải chạm DCA Trigger và đã đủ tối thiểu 72 giờ kể từ Entry gần nhất.</span></label>
             <label><input type="checkbox"><span>Đã xác định Take Profit và Stop Loss.</span></label>
             <label><input type="checkbox"><span>Số Entry không vượt giới hạn cho phép.</span></label>
           </div>
           <div class="check-group">
             <h4><span>C</span> Risk Management</h4>
-            <label><input type="checkbox"><span>Tổng Exposure và Margin nằm trong giới hạn.</span></label>
-            <label><input type="checkbox"><span>Giới hạn thua lỗ của đợt giao dịch chưa đạt ngưỡng.</span></label>
-            <label><input type="checkbox"><span>Daily / Weekly Loss Limit chưa đạt ngưỡng.</span></label>
-            <label><input type="checkbox"><span>Drawdown chưa chạm ngưỡng khóa giao dịch.</span></label>
-            <label><input type="checkbox"><span>DCA / Buy Back không vi phạm Risk Limit.</span></label>
+            <label><input type="checkbox"><span>Tổng giá trị vị thế (Exposure) và Margin không vượt giới hạn cho phép.</span></label>
+            <label><input type="checkbox"><span>Mức lỗ của Campaign chưa chạm giới hạn cho phép.</span></label>
+            <label><input type="checkbox"><span>Tổng mức lỗ trong ngày và trong tuần vẫn nằm trong giới hạn.</span></label>
+            <label><input type="checkbox"><span>Drawdown chưa chạm ngưỡng phải dừng giao dịch.</span></label>
+            <label><input type="checkbox"><span>DCA hoặc Buy Back không làm vượt bất kỳ giới hạn rủi ro nào.</span></label>
           </div>
           <div class="check-group">
             <h4><span>D</span> Emotional Control</h4>
@@ -116,13 +114,13 @@
             <label><input type="checkbox"><span>Không bị ảnh hưởng bởi FOMO.</span></label>
             <label><input type="checkbox"><span>Không vào lệnh chỉ vì Funding.</span></label>
             <label><input type="checkbox"><span>Không tăng Volume vì đang thua lỗ.</span></label>
-            <label><input type="checkbox"><span>Bình tĩnh và sẵn sàng chấp nhận rủi ro.</span></label>
+            <label><input type="checkbox"><span>Giữ kỷ luật, tuân thủ kế hoạch và chấp nhận khoản lỗ đã xác định trước.</span></label>
           </div>
         </div>
       </article>
 
       <article class="rule-card" id="section-04">
-        <div class="card-heading"><span class="section-number">04</span><div><h3>Trading Mindset</h3><p>Thay đổi tư duy và xây dựng nguyên tắc giao dịch dài hạn</p></div></div>
+        <div class="card-heading"><span class="section-number">04</span><div><h3>Trading Mindset</h3></div></div>
         <div class="table-wrap"><table class="rules-table mindset-table">
           <thead><tr><th>Tư duy cũ</th><th>Tư duy cần thay đổi</th></tr></thead>
           <tbody>
@@ -144,6 +142,13 @@
           <div><b>03</b><strong>Accept the Loss</strong><span>Chấp nhận thua lỗ, không chống lại thị trường.</span></div>
           <div><b>04</b><strong>Follow the Plan</strong><span>Không thay đổi chiến lược vì cảm xúc.</span></div>
           <div><b>05</b><strong>Think Long-Term</strong><span>Đánh giá hiệu quả trên một chuỗi giao dịch.</span></div>
+        </div>
+      </article>
+
+      <article class="rule-card" id="section-05">
+        <div class="card-heading"><span class="section-number">05</span><div><h3>Loss History – Lịch sử thua lỗ</h3><p>Ghi nhớ những lần thua lỗ, sai lầm và bài học để tránh lặp lại.</p></div></div>
+        <div class="loss-history-placeholder" aria-label="Loss History content area">
+          <span>Nội dung sẽ được bổ sung.</span>
         </div>
       </article>
     </div>

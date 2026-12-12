@@ -591,3 +591,17 @@
 /* v34: keep Simulation History PnL semantic colors while other values remain black. */
 .page-entry-management .simulation-history-table td.positive { color: #15803d !important; font-weight: 600; }
 .page-entry-management .simulation-history-table td.negative { color: #dc2626 !important; font-weight: 600; }
+
+
+/* Trading Setting History */
+.trading-settings-history { margin-top: 22px; }
+.trading-settings-history .subsection-heading { margin-bottom: 10px; }
+.trading-settings-history h3 { margin: 0; }
+.history-description { margin: 4px 0 0; color: var(--muted, #64748b); font-size: 0.86rem; }
+.settings-history-wrapper { overflow-x: auto; }
+.settings-history-table { width: 100%; min-width: 680px; border-collapse: collapse; }
+.settings-history-table th, .settings-history-table td { padding: 11px 12px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--border, #e2e8f0); }
+.settings-history-table th { font-size: 0.72rem; letter-spacing: .04em; color: var(--muted, #64748b); background: var(--table-head, #f8fafc); }
+.settings-history-table td { font-size: 0.88rem; }
+.settings-history-table tbody tr:first-child { background: var(--surface-subtle, #f8fafc); font-weight: 600; }
+.settings-history-empty { color: var(--muted, #64748b); text-align: center !important; padding: 18px !important; }

@@ -104,3 +104,8 @@ BTC-Trading-System/
 - A successful Account Calculate action automatically updates the corresponding History row and its next DCA projection.
 - Added Save Simulation and Clear History actions. Saved simulation data and Trading Settings are restored into Entry Management after page reload.
 - On mobile, Entry Price and Volume are explicitly aligned on the same row, and Trading Direction is constrained to the same field width as the other Trading Settings controls.
+
+
+## v43 Updates
+- Removed the requested introductory/helper copy from the Trading Rules page.
+- Added persistent Trading Setting History in Entry Management. Each distinct Balance, Leverage, Direction, DCA Deviation or DCA Interval setting is recorded with a timestamp. The latest saved settings are restored when the page is opened. Resetting the simulation does not clear this settings history.

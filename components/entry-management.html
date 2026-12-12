@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>01. Entry Management | TRADING SYSTEM</title>
+<title>02. Entry Management | TRADING SYSTEM</title>
 <link rel="stylesheet" href="../assets/css/common.css">
 <link rel="stylesheet" href="../assets/css/entry-management.css">
 </head>
@@ -14,14 +14,14 @@
   
 </header>
 <nav class="page-tabs" aria-label="Main navigation">
-  <a href="entry-management.html">01. Entry Management</a>
-  <a href="profit-allocation.html">02. Profit Allocation</a>
-  <a href="account-status.html">03. Account Status</a>
-  <a href="strategy-rules.html">04. Trading Rules</a>
+  <a href="strategy-rules.html">01. Trading Rules</a>
+  <a href="entry-management.html">02. Entry Management</a>
+  <a href="profit-allocation.html">03. Profit Allocation</a>
+  <a href="account-status.html">04. Account Status</a>
 </nav>
 <section class="section">
   <div class="section-title-row">
-    <h2>01. ENTRY MANAGEMENT</h2>
+    <h2>02. ENTRY MANAGEMENT</h2>
     <div class="actions" style="margin-top:0">
       <button type="button" id="settingsButton" class="secondary" onclick="toggleTradingSettings()" aria-pressed="false">Edit Settings</button>
       <button type="button" id="resetButton" class="secondary" onclick="resetCampaign()">Reset</button>
@@ -57,6 +57,17 @@
       <input type="number" id="dcaDays" value="3" min="0" step="1" disabled>
     </div>
   </div>
+  <section class="trading-settings-history" aria-labelledby="trading-settings-history-title">
+    <div class="subsection-heading">
+      <div><h3 id="trading-settings-history-title">Trading Setting History</h3></div>
+    </div>
+    <div class="table-wrapper settings-history-wrapper">
+      <table class="settings-history-table">
+        <thead><tr><th>UPDATED AT</th><th>BALANCE (USD)</th><th>LEVERAGE</th><th>DCA DEVIATION</th><th>DCA INTERVAL</th></tr></thead>
+        <tbody id="tradingSettingsHistoryBody"></tbody>
+      </table>
+    </div>
+  </section>
   <hr>
   <div class="subsection-heading account-simulation-heading">
     <h3>Account Simulation</h3>
@@ -71,7 +82,7 @@
           <td data-label="Action"><button type="button" id="calculateButton" class="success-btn" onclick="startCampaign()">Calculate</button></td>
           <td data-label="Account" class="account-name">Account 1</td>
           <td data-label="Entry Price"><input type="number" id="entry1" min="0" step="any" aria-describedby="entry1Error"><div class="field-error" id="entry1Error"></div></td>
-          <td data-label="Volume (USD)"><input type="number" id="volume1" min="0" step="100" aria-label="Account 1 Volume (USD)"></td>
+          <td data-label="Volume (USD)"><input type="number" id="volume1" min="0" step="100" readonly aria-label="Account 1 Volume (USD)"></td>
           <td data-label="DCA Date"><div class="date-control"><input type="text" id="date1" placeholder="DD/MM/YYYY" readonly aria-label="Account 1 DCA Date"><button type="button" class="calendar-btn" id="dateButton1" onclick="openDatePicker(1)" aria-label="Choose Account 1 DCA Date">▦</button><input type="date" id="datePicker1" class="native-date-picker" tabindex="-1" aria-hidden="true"></div><div class="field-error" id="date1Error"></div></td>
           <td data-label="DCA Price">-</td>
         </tr>
@@ -79,7 +90,7 @@
           <td data-label="Action"><button type="button" id="input2" onclick="handleAccountAction(2)">Input</button></td>
           <td data-label="Account" class="account-name">Account 2</td>
           <td data-label="Entry Price"><input type="number" id="entry2" disabled min="0" step="any" aria-describedby="entry2Error"><div class="field-error" id="entry2Error"></div></td>
-          <td data-label="Volume (USD)"><input type="number" id="volume2" min="0" step="100" disabled aria-label="Account 2 Volume (USD)"></td>
+          <td data-label="Volume (USD)"><input type="number" id="volume2" min="0" step="100" readonly disabled aria-label="Account 2 Volume (USD)"></td>
           <td data-label="DCA Date"><div class="date-control"><input type="text" id="date2" placeholder="DD/MM/YYYY" readonly aria-label="Account 2 DCA Date"><button type="button" class="calendar-btn" id="dateButton2" onclick="openDatePicker(2)" aria-label="Choose Account 2 DCA Date" disabled>▦</button><input type="date" id="datePicker2" class="native-date-picker" tabindex="-1" aria-hidden="true" disabled></div><div class="field-error" id="date2Error"></div></td>
           <td data-label="DCA Price" id="trigger2">-</td>
         </tr>
@@ -87,18 +98,11 @@
           <td data-label="Action"><button type="button" id="input3" onclick="handleAccountAction(3)" disabled>Input</button></td>
           <td data-label="Account" class="account-name">Account 3</td>
           <td data-label="Entry Price"><input type="number" id="entry3" disabled min="0" step="any" aria-describedby="entry3Error"><div class="field-error" id="entry3Error"></div></td>
-          <td data-label="Volume (USD)"><input type="number" id="volume3" min="0" step="100" disabled aria-label="Account 3 Volume (USD)"></td>
+          <td data-label="Volume (USD)"><input type="number" id="volume3" min="0" step="100" readonly disabled aria-label="Account 3 Volume (USD)"></td>
           <td data-label="DCA Date"><div class="date-control"><input type="text" id="date3" placeholder="DD/MM/YYYY" readonly aria-label="Account 3 DCA Date"><button type="button" class="calendar-btn" id="dateButton3" onclick="openDatePicker(3)" aria-label="Choose Account 3 DCA Date" disabled>▦</button><input type="date" id="datePicker3" class="native-date-picker" tabindex="-1" aria-hidden="true" disabled></div><div class="field-error" id="date3Error"></div></td>
           <td data-label="DCA Price" id="trigger3">-</td>
         </tr>
-        <tr>
-          <td data-label="Action"><button type="button" id="input4" onclick="handleAccountAction(4)" disabled>Input</button></td>
-          <td data-label="Account" class="account-name">Account 4</td>
-          <td data-label="Entry Price"><input type="number" id="entry4" disabled min="0" step="any" aria-label="Account 4 Entry Price" aria-describedby="entry4Error"><div class="field-error" id="entry4Error"></div></td>
-          <td data-label="Volume (USD)"><input type="number" id="volume4" min="0" step="100" disabled aria-label="Account 4 Volume (USD)"></td>
-          <td data-label="DCA Date"><div class="date-control"><input type="text" id="date4" placeholder="DD/MM/YYYY" readonly disabled aria-label="Account 4 DCA Date"><button type="button" class="calendar-btn" id="dateButton4" onclick="openDatePicker(4)" aria-label="Choose Account 4 DCA Date" disabled>▦</button><input type="date" id="datePicker4" class="native-date-picker" tabindex="-1" aria-hidden="true" disabled></div><div class="field-error" id="date4Error"></div></td>
-          <td data-label="DCA Price" id="trigger4">-</td>
-        </tr>
+
       </tbody>
     </table>
   </div>
