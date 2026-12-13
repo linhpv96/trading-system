@@ -8,7 +8,8 @@ BTC-Trading-System/
 │   ├── entry-management.html
 │   ├── profit-allocation.html
 │   ├── account-status.html
-│   └── strategy-rules.html
+│   ├── strategy-rules.html
+│   └── portfolio-tp-simulator.html
 ├── docs/
 │   ├── Trading.md
 │   └── UI.md
@@ -109,3 +110,31 @@ BTC-Trading-System/
 ## v43 Updates
 - Removed the requested introductory/helper copy from the Trading Rules page.
 - Added persistent Trading Setting History in Entry Management. Each distinct Balance, Leverage, Direction, DCA Deviation or DCA Interval setting is recorded with a timestamp. The latest saved settings are restored when the page is opened. Resetting the simulation does not clear this settings history.
+
+## v48 — Portfolio & TP Simulator
+- Added a dedicated `05. Portfolio & TP Simulator` tab; existing Entry Management, Profit Allocation, Account Status and Trading Rules pages remain separate.
+- Portfolio positions are organized by BTC, ETH and XAU, with up to three independent Entries per asset (nine total).
+- Added shared Current Price inputs per asset, editable Balance and Leverage, estimated Notional / Margin monitoring, and portfolio / asset summaries.
+- Each Entry has independent TP levels. TP deviations are measured from its original Entry Price; close percentages are calculated from the Entry's original Quantity.
+- TP execution is manual. Marking a TP as Filled asks for the actual fill price and records close Quantity, close Value, Realized PnL and execution timestamp.
+- Portfolio data is stored separately under `portfolioTpSimulator_v1` in LocalStorage. Reset TP Simulation clears execution records while retaining Entries and TP settings.
+- Simulation only; no exchange connectivity, order placement, fees, funding or slippage calculations.
+
+
+## v49 — Portfolio & TP Simulator Refinements
+- Standardized displayed currency labels in Portfolio & TP Simulator from USDT to USD.
+- Updated numeric formatting to omit unnecessary trailing decimal zeros (for example, 6,000 instead of 6,000.00) while retaining up to two decimal places when needed.
+- Removed the two requested simulation / exchange-margin explanatory notices from the page.
+- Fixed Add Entry rendering: the TP renderer previously referenced a Filled record before initializing it, causing a runtime ReferenceError when an Entry was added.
+- Matched the Portfolio page's desktop and mobile typography / spacing more closely to 02. Entry Management.
+- Expanded each Entry's TP table to show Close Quantity, expected or actual Close Value in USD, and Realized / Expected PnL per TP level. Added total expected Close Value and total expected PnL for the configured TP allocation.
+
+## v50 — Portfolio & TP Simulator Layout and Shared TP Configuration
+- Constrained the Maximum Position Volume and Maximum Used Margin value fields to compact widths.
+- Consolidated each asset's Current Price and TP Configuration into a compact BTC / ETH / XAU settings card.
+- Moved TP Deviation and Close Percentage settings to the asset level; all Entries of the same asset now share the same TP configuration.
+- Limited each asset to a maximum of three TP levels, with Add / Remove controls in the asset settings card.
+- Removed the Close Quantity column from each Entry's TP table while retaining the quantity calculation internally for Close Value and PnL.
+- Simplified asset price labels to BTC, ETH and XAU and removed price-entry placeholders.
+- Removed confirmation dialogs from Delete Entry, Remove TP, Reset TP Simulation and Reset Portfolio actions; those actions now execute immediately.
+- Migrated existing v49 per-Entry TP settings into shared per-asset settings while preserving TP Filled states and execution records.
