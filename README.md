@@ -138,3 +138,33 @@ BTC-Trading-System/
 - Simplified asset price labels to BTC, ETH and XAU and removed price-entry placeholders.
 - Removed confirmation dialogs from Delete Entry, Remove TP, Reset TP Simulation and Reset Portfolio actions; those actions now execute immediately.
 - Migrated existing v49 per-Entry TP settings into shared per-asset settings while preserving TP Filled states and execution records.
+
+## Portfolio & TP Simulator v51
+- Renamed Maximum Position Volume (USD) to Maximum Volume (USD) and aligned its field width with the other Portfolio Configuration fields.
+- Removed Maximum Used Margin (USD) and the separate Margin Management section.
+- Moved TP Deviation (%) and Close (%) into one portfolio-wide configuration shared by BTC, ETH and XAU.
+- Kept Current Price inputs per asset under Asset Settings.
+- Consolidated Position Management into one table with a maximum of 3 Entries across the entire Portfolio.
+- Each Entry row displays Asset, Direction, Entry Price, Volume, and TP1–TP3 Price / Value / PnL. Compact Mark Filled controls remain available within the TP PnL cells; Edit and Delete controls remain at row level.
+- Simplified Portfolio Summary to Balance, Equity, PnL and Remaining Volume (Maximum Volume minus the sum of original Entry Volumes).
+- Preserved the existing LocalStorage key and migrated v50 per-asset TP settings into one shared TP configuration, retaining existing filled TP records by TP level.
+
+
+## v52 Updates
+- Fixed Portfolio Configuration field sizing and combined Portfolio settings, shared TP Deviation/Close, and BTC/ETH/XAU Current Prices into one compact horizontal table.
+- Reworked Position Management into one card per Entry, with Volume before Entry Price and a separate compact TP1–TP3 detail table.
+- Removed the Mark Filled action; TP Price, Value, and PnL are presented as calculated targets. Existing v51 filled records remain preserved for data compatibility.
+
+
+## v53 – Portfolio Configuration & Position Management
+- Replaced the Portfolio Configuration table with three compact field-based rows: core settings, horizontal TP configuration, and asset prices.
+- Combined each Entry's asset/direction/volume/entry-price fields and TP breakdown into one card/table group with an Entry heading.
+- Removed the Action column; Volume and Entry Price are editable inline, with Delete moved to the Entry heading.
+- Preserved the existing LocalStorage key and position/TP calculation model.
+
+
+## v54 – Asset Setting & Entry History
+- Renamed Portfolio Configuration to Asset Setting and removed the Take Profit label above the TP matrix.
+- Expanded the TP matrix to full width, reduced numeric field height, and placed the Close percentage validation note beneath it.
+- Set Close (%) spinner increments to 10; BTC Current Price increments to 500 and ETH/XAU increments to 100.
+- Renamed Position headings and added a fixed three-slot Entry History. History snapshots update when a position is created or edited; deleting a position does not erase its historical snapshot, and reusing that slot replaces its snapshot.

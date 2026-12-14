@@ -21,41 +21,33 @@
 </nav>
 <main id="portfolioApp">
 <section class="section">
-<div class="section-title-row"><h2>Portfolio Configuration</h2><button class="secondary" id="resetPortfolio" type="button">Reset Portfolio</button></div>
-<div class="config-grid">
-<div class="field"><label for="initialBalance">Initial Balance (USD)</label><input id="initialBalance" type="number" min="0" step="any" value="2000"></div>
-<div class="field"><label for="leverage">Leverage (x)</label><input id="leverage" type="number" min="1" step="1" value="3"></div>
-<div class="field"><label>Maximum Position Volume (USD)</label><output id="maxPositionVolume">6,000.00</output></div>
-<div class="field"><label>Maximum Used Margin (USD)</label><output id="maxUsedMargin">2,000.00</output></div>
-</div>
+<div class="section-title-row"><h2>Asset Setting</h2><button class="secondary" id="resetPortfolio" type="button">Reset Portfolio</button></div>
+<div id="portfolioConfigBody" class="portfolio-config-layout"></div>
 </section>
 <section class="section">
-<div class="section-title-row"><h2>Asset Settings</h2><span class="muted">Current Price và TP Configuration dùng chung cho các Entry cùng coin</span></div>
-<div class="price-grid" id="assetPrices"></div>
-</section>
-<section class="section">
-<div class="section-title-row"><h2>Position Management</h2><span class="muted">Tối đa 3 Entries / Asset · 9 Entries toàn Portfolio</span></div>
+<div class="section-title-row"><h2>Position Management</h2><span class="muted">Tối đa 3 Entries cho toàn Portfolio</span></div>
 <form id="positionForm" class="position-form">
 <div class="field"><label for="positionAsset">Asset</label><select id="positionAsset"><option>BTC</option><option>ETH</option><option>XAU</option></select></div>
 <div class="field"><label for="positionDirection">Direction</label><select id="positionDirection"><option>LONG</option><option>SHORT</option></select></div>
-<div class="field"><label for="entryPrice">Entry Price</label><input id="entryPrice" type="number" min="0.00000001" step="any" required></div>
 <div class="field"><label for="entryVolume">Volume (USD)</label><input id="entryVolume" type="number" min="0.01" step="any" required></div>
+<div class="field"><label for="entryPrice">Entry Price</label><input id="entryPrice" type="number" min="0.00000001" step="any" required></div>
 <button type="submit" id="addPosition">Add Entry</button>
 </form>
 <div id="positionFeedback" class="status" hidden aria-live="polite"></div>
-<div id="positionsContainer"></div>
+<div id="positionsBody" class="positions-list"></div>
+</section>
+<section class="section">
+<div class="section-title-row"><h2>Entry History</h2><span class="muted">3 vị trí cố định · tự cập nhật theo Position Management</span></div>
+<div class="table-wrapper">
+<table class="entry-history-table">
+<thead><tr><th>Position</th><th>Asset</th><th>Direction</th><th>Volume (USD)</th><th>Entry Price (USD)</th><th>Last Updated</th></tr></thead>
+<tbody id="entryHistoryBody"></tbody>
+</table>
+</div>
 </section>
 <section class="section">
 <div class="section-title-row"><h2>Portfolio Summary</h2><button class="secondary" id="resetSimulation" type="button">Reset TP Simulation</button></div>
 <div class="summary-grid" id="portfolioSummary"></div>
-<h3>Asset Summary</h3>
-<div class="table-wrapper"><table class="asset-summary-table"><thead><tr><th>Asset</th><th>Entries</th><th>Remaining Volume</th><th>Used Margin</th><th>Realized PnL</th><th>Unrealized PnL</th></tr></thead><tbody id="assetSummaryBody"></tbody></table></div>
-</section>
-<section class="section">
-<div class="section-title-row"><h2>Margin Management</h2><span id="marginStatus" class="badge">Within Limit</span></div>
-<div class="margin-grid" id="marginSummary"></div>
-<div class="margin-meter"><div id="marginMeterFill"></div></div>
-<p id="marginMessage" class="muted" aria-live="polite"></p>
 </section>
 </main>
 </div>
