@@ -16,15 +16,14 @@
   <a href="strategy-rules.html">01. Trading Rules</a>
   <a href="entry-management.html">02. Entry Management</a>
   <a href="profit-allocation.html">03. Profit Allocation</a>
-  <a href="account-status.html">04. Account Status</a>
-  <a href="portfolio-tp-simulator.html">05. Portfolio &amp; TP Simulator</a>
+  <a href="portfolio-tp-simulator.html">04. TP Simulator</a>
 </nav>
 <section class="section" id="profitAllocationSection">
   <div class="section-title-row">
-    <h2>03. PROFIT ALLOCATION</h2>
+    <h2>Allocation Settings</h2>
     <button type="button" id="saveAllocationButton" class="success-btn" onclick="calculateAllocation()">Save to History</button>
   </div>
-  <div class="grid allocation-input-grid" style="margin-top:14px">
+  <div class="grid allocation-input-grid">
     <div class="field">
       <label for="availableProfit">Realized Profit (USD)</label>
       <input type="number" id="availableProfit" min="0" step="any" aria-describedby="availableProfitError">
@@ -85,6 +84,8 @@
       </tbody>
     </table>
   </div>
+</section>
+<section class="section allocation-history-section">
   <div class="section-title-row allocation-history-heading">
     <h3 style="margin:0">Allocation History</h3>
     <button type="button" id="clearAllocationHistoryButton" class="secondary" onclick="clearAllocationHistory()">Clear History</button>

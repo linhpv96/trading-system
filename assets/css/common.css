@@ -404,3 +404,346 @@ body.page-account-status td input[type="number"] { font-size: 10px; }
     padding: 3px 4px;
   }
 }
+
+/* v58: unified compact visual scale for Entry Management, Profit Allocation and TP Simulator.
+   Presentation-only overrides; no HTML structure or trading logic changes. */
+body.page-entry-management,
+body.page-profit-allocation,
+body.page-portfolio-tp {
+  padding: 12px;
+}
+
+body.page-entry-management .page-tabs,
+body.page-profit-allocation .page-tabs,
+body.page-portfolio-tp .page-tabs {
+  margin: 8px 0 10px !important;
+  padding: 5px !important;
+  gap: 5px;
+}
+
+body.page-entry-management .page-tabs a,
+body.page-profit-allocation .page-tabs a,
+body.page-portfolio-tp .page-tabs a {
+  padding: 6px 10px;
+  font-size: 11px;
+}
+
+body.page-entry-management .section,
+body.page-profit-allocation .section,
+body.page-portfolio-tp .section {
+  padding: 10px;
+  margin-bottom: 9px;
+  border-radius: 6px;
+}
+
+body.page-entry-management .section-title-row,
+body.page-profit-allocation .section-title-row,
+body.page-portfolio-tp .section-title-row {
+  gap: 7px;
+}
+
+body.page-entry-management h2,
+body.page-profit-allocation h2,
+body.page-portfolio-tp h2 {
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+body.page-entry-management h3,
+body.page-profit-allocation h3,
+body.page-portfolio-tp h3 {
+  margin-top: 10px;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
+body.page-entry-management .grid,
+body.page-profit-allocation .grid,
+body.page-portfolio-tp .grid,
+body.page-entry-management .result-grid,
+body.page-profit-allocation .result-grid,
+body.page-portfolio-tp .result-grid {
+  gap: 8px;
+}
+
+body.page-entry-management .field,
+body.page-profit-allocation .field,
+body.page-portfolio-tp .field {
+  gap: 3px;
+}
+
+body.page-entry-management label,
+body.page-profit-allocation label,
+body.page-portfolio-tp label {
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+body.page-entry-management input,
+body.page-entry-management select,
+body.page-profit-allocation input,
+body.page-profit-allocation select,
+body.page-portfolio-tp input,
+body.page-portfolio-tp select {
+  min-height: 30px;
+  padding: 5px 7px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+body.page-entry-management button,
+body.page-profit-allocation button,
+body.page-portfolio-tp button {
+  min-height: 28px;
+  padding: 5px 8px;
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+body.page-entry-management .actions,
+body.page-profit-allocation .actions,
+body.page-portfolio-tp .actions {
+  gap: 6px;
+  margin-top: 8px;
+}
+
+body.page-entry-management table,
+body.page-profit-allocation table,
+body.page-portfolio-tp table {
+  margin-top: 8px;
+}
+
+body.page-entry-management th,
+body.page-entry-management td,
+body.page-profit-allocation th,
+body.page-profit-allocation td,
+body.page-portfolio-tp th,
+body.page-portfolio-tp td {
+  padding: 5px 5px;
+  font-size: 11px;
+}
+
+body.page-entry-management td input,
+body.page-entry-management td select,
+body.page-profit-allocation td input,
+body.page-profit-allocation td select,
+body.page-portfolio-tp td input,
+body.page-portfolio-tp td select {
+  min-height: 26px;
+  padding: 3px 4px;
+  font-size: 10px;
+}
+
+body.page-entry-management td button,
+body.page-profit-allocation td button,
+body.page-portfolio-tp td button {
+  min-height: 25px;
+  padding: 4px 6px;
+}
+
+body.page-entry-management .result,
+body.page-profit-allocation .result,
+body.page-portfolio-tp .result {
+  padding: 8px;
+}
+
+body.page-entry-management .result span,
+body.page-profit-allocation .result span,
+body.page-portfolio-tp .result span {
+  margin-bottom: 4px;
+  font-size: 10px;
+}
+
+body.page-entry-management .result strong,
+body.page-profit-allocation .result strong,
+body.page-portfolio-tp .result strong {
+  font-size: 14px;
+}
+
+body.page-entry-management hr,
+body.page-profit-allocation hr,
+body.page-portfolio-tp hr {
+  margin: 9px 0;
+}
+
+body.page-profit-allocation .section-title-row,
+body.page-profit-allocation .allocation-history-heading {
+  margin-top: 8px !important;
+}
+
+body.page-profit-allocation .allocation-table,
+body.page-profit-allocation .allocation-history-table {
+  margin-top: 6px;
+}
+
+@media (max-width: 600px) {
+  body.page-entry-management,
+  body.page-profit-allocation,
+  body.page-portfolio-tp {
+    padding-top: max(7px, env(safe-area-inset-top));
+    padding-right: max(7px, env(safe-area-inset-right));
+    padding-bottom: max(9px, env(safe-area-inset-bottom));
+    padding-left: max(7px, env(safe-area-inset-left));
+  }
+
+  body.page-entry-management .section,
+  body.page-profit-allocation .section,
+  body.page-portfolio-tp .section {
+    padding: 8px !important;
+    margin-bottom: 7px !important;
+  }
+
+  body.page-entry-management .page-tabs,
+  body.page-profit-allocation .page-tabs,
+  body.page-portfolio-tp .page-tabs {
+    margin: 7px 0 8px !important;
+    padding: 4px !important;
+    gap: 4px;
+  }
+
+  body.page-entry-management .page-tabs a,
+  body.page-profit-allocation .page-tabs a,
+  body.page-portfolio-tp .page-tabs a {
+    padding: 6px 8px !important;
+    font-size: 10px !important;
+  }
+
+  body.page-entry-management .field,
+  body.page-profit-allocation .field,
+  body.page-portfolio-tp .field {
+    gap: 2px;
+  }
+
+  body.page-entry-management label,
+  body.page-profit-allocation label,
+  body.page-portfolio-tp label {
+    font-size: 10px !important;
+  }
+
+  body.page-entry-management input,
+  body.page-entry-management select,
+  body.page-profit-allocation input,
+  body.page-profit-allocation select,
+  body.page-portfolio-tp input,
+  body.page-portfolio-tp select {
+    min-height: 29px;
+    padding: 4px 5px;
+    font-size: 16px !important; /* Prevents iOS Safari focus zoom. */
+    line-height: 1.1;
+  }
+
+  body.page-entry-management td input,
+  body.page-entry-management td select,
+  body.page-profit-allocation td input,
+  body.page-profit-allocation td select,
+  body.page-portfolio-tp td input,
+  body.page-portfolio-tp td select {
+    min-height: 25px;
+    padding: 3px;
+    font-size: 12px !important;
+  }
+
+  body.page-entry-management button,
+  body.page-profit-allocation button,
+  body.page-portfolio-tp button {
+    min-height: 27px;
+    padding: 4px 6px;
+    font-size: 10px !important;
+  }
+
+  body.page-entry-management th,
+  body.page-entry-management td,
+  body.page-profit-allocation th,
+  body.page-profit-allocation td,
+  body.page-portfolio-tp th,
+  body.page-portfolio-tp td {
+    padding: 4px 3px;
+    font-size: 10px;
+  }
+
+  body.page-entry-management .result,
+  body.page-profit-allocation .result,
+  body.page-portfolio-tp .result {
+    padding: 7px;
+  }
+
+  body.page-entry-management .section-title-row,
+  body.page-profit-allocation .section-title-row,
+  body.page-portfolio-tp .section-title-row {
+    gap: 5px;
+  }
+}
+
+/* v58 follow-up: compact nested spacing in the TP Simulator and allocation cards. */
+body.page-portfolio-tp .portfolio-config-layout,
+body.page-portfolio-tp .positions-list {
+  gap: 8px;
+  margin-top: 8px;
+}
+body.page-portfolio-tp .config-top-grid,
+body.page-portfolio-tp .config-assets-grid,
+body.page-portfolio-tp .position-form {
+  gap: 7px;
+}
+body.page-portfolio-tp .position-card {
+  padding: 8px;
+}
+body.page-portfolio-tp .position-card-heading {
+  gap: 7px;
+  margin-bottom: 6px;
+}
+body.page-portfolio-tp .summary-grid {
+  gap: 7px;
+  margin-top: 8px;
+}
+body.page-portfolio-tp .summary-card {
+  padding: 8px;
+}
+body.page-portfolio-tp .position-entry-table {
+  margin-bottom: 6px;
+}
+body.page-profit-allocation .allocation-history-heading {
+  margin-bottom: 5px;
+}
+@media (max-width: 600px) {
+  body.page-portfolio-tp .position-form {
+    gap: 6px;
+    margin-top: 8px;
+  }
+  body.page-portfolio-tp .position-form button {
+    min-height: 27px;
+  }
+  body.page-portfolio-tp input[type="number"],
+  body.page-portfolio-tp input[type="text"],
+  body.page-portfolio-tp input[type="date"],
+  body.page-portfolio-tp select {
+    font-size: 16px !important;
+    min-height: 29px;
+    padding: 4px 5px;
+  }
+  body.page-portfolio-tp .position-entry-table input,
+  body.page-portfolio-tp .config-tp-table input {
+    font-size: 12px !important;
+    min-height: 25px !important;
+    padding: 3px !important;
+  }
+}
+
+/* v59: consistent spacing for newly separated content sections. */
+body.page-entry-management .account-simulation-section,
+body.page-profit-allocation .allocation-history-section { margin-top: 0; }
+body.page-entry-management .account-simulation-heading { margin: 0 0 7px; }
+body.page-profit-allocation .allocation-history-heading { margin-top: 0 !important; }
+body.page-entry-management .section-title-row,
+body.page-profit-allocation .section-title-row { margin-bottom: 7px; }
+
+
+/* v60: align first-section headings with the TP Simulator section pattern. */
+body.page-entry-management > .container > .section:first-of-type > .section-title-row,
+body.page-profit-allocation #profitAllocationSection > .section-title-row {
+  margin-top: 0 !important;
+}
+body.page-entry-management > .container > .section:first-of-type > .section-title-row h2,
+body.page-profit-allocation #profitAllocationSection > .section-title-row h2 {
+  margin: 0;
+}

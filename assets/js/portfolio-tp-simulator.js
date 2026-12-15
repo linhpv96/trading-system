@@ -85,6 +85,7 @@
   }
 
   let state = loadState();
+  let tpConfigError = false;
   const persist = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   function historySnapshot(position, slot) {
     return {
@@ -154,7 +155,7 @@
       <div class="config-top-grid">
         <div class="field"><label for="initialBalance">Initial Balance (USD)</label><input id="initialBalance" type="number" min="0" step="any" value="${state.settings.initialBalance}"></div>
         <div class="field"><label for="leverage">Leverage (x)</label><input id="leverage" type="number" min="1" step="1" value="${state.settings.leverage}"></div>
-        <div class="field"><label>Maximum Volume (USD)</label><output id="maxPositionVolume" class="config-output">${money(maxNotional())}</output></div>
+        <div class="field"><label>Max Volume (USD)</label><output id="maxPositionVolume" class="config-output">${money(maxNotional())}</output></div>
       </div>
       <div class="config-tp-grid">
         <div class="config-tp-matrix">
@@ -165,7 +166,7 @@
               <tr><th>Close (%)</th>${tpCells('closePercent')}</tr>
             </tbody>
           </table>
-          <div id="tpConfigMessage" class="tp-config-message">Tổng Close (%) của 3 TP không được vượt quá 100%.</div>
+          <div id="tpConfigMessage" class="tp-config-message"${tpConfigError ? '' : ' hidden'} role="alert">Tổng Close (%) của 3 TP không được vượt quá 100%.</div>
         </div>
       </div>
       <div class="config-assets-grid">${assetFields}</div>`;
@@ -201,7 +202,7 @@
   }
 
 
-  function renderEntryHistory() {
+  function renderPositionHistory() {
     const rows = Array.from({ length: MAX_ENTRIES }, (_, index) => {
       const item = state.entryHistory[index];
       return `<tr><th>Position ${index + 1}</th><td>${item ? escapeHtml(item.asset) : '—'}</td>
@@ -210,7 +211,7 @@
         <td>${item ? money(item.entryPrice) : '—'}</td>
         <td>${item && item.updatedAt ? new Date(item.updatedAt).toLocaleString() : '—'}</td></tr>`;
     }).join('');
-    $('#entryHistoryBody').innerHTML = rows;
+    $('#positionHistoryBody').innerHTML = rows;
   }
 
   function card(label, value, className = '') {
@@ -218,15 +219,21 @@
   }
 
   function renderSummary() {
-    const balance = number(state.settings.initialBalance) + allRealized();
-    const upnl = allUnrealized();
-    const equity = upnl === null ? null : balance + upnl;
-    const pnl = upnl === null ? null : allRealized() + upnl;
+    // Volume is USD notional. PnL is calculated from base-asset quantity (notional / entry price).
+    // Account Balance includes realized PnL; Equity adds only the unrealized PnL of open quantity.
+    const initialBalance = number(state.settings.initialBalance);
+    const realizedPnl = allRealized();
+    const unrealizedPnl = allUnrealized();
+    const balance = initialBalance + realizedPnl;
+    const equity = unrealizedPnl === null ? null : balance + unrealizedPnl;
+    // Keep the identity PnL = Equity - Initial Balance to prevent realized PnL being counted twice.
+    const totalPnl = equity === null ? null : equity - initialBalance;
+    const capacity = remainingCapacity();
     $('#portfolioSummary').innerHTML = [
       card('Balance', `${money(balance)} USD`),
       card('Equity', equity === null ? '— (set Current Price)' : `${money(equity)} USD`, equity === null ? '' : equity >= 0 ? 'positive' : 'negative'),
-      card('PnL', pnl === null ? '— (set Current Price)' : `${money(pnl)} USD`, pnl === null ? '' : pnl >= 0 ? 'positive' : 'negative'),
-      card('Remaining Volume', `${money(remainingCapacity())} USD`, remainingCapacity() < 0 ? 'negative' : '')
+      card('PnL', totalPnl === null ? '— (set Current Price)' : `${money(totalPnl)} USD`, totalPnl === null ? '' : totalPnl >= 0 ? 'positive' : 'negative'),
+      card('Remaining Volume', `${money(capacity)} USD`, capacity < 0 ? 'negative' : '')
     ].join('');
   }
 
@@ -244,7 +251,7 @@
     if (state.positions.length >= MAX_ENTRIES) return showFeedback('Portfolio đã đạt giới hạn 3 Entries.', 'warning');
     if (entryPrice <= 0 || initialVolume <= 0) return showFeedback('Entry Price và Volume phải lớn hơn 0.', 'warning');
     if (!validTpConfig()) return showFeedback('TP Configuration không hợp lệ: tổng Close (%) không được vượt quá 100%.', 'warning');
-    if (totalEntryVolume() + initialVolume > maxNotional() + 1e-8) return showFeedback(`Không thể thêm Entry: tổng Volume vượt Maximum Volume ${money(maxNotional())} USD.`, 'warning');
+    if (totalEntryVolume() + initialVolume > maxNotional() + 1e-8) return showFeedback(`Không thể thêm Entry: tổng Volume vượt Max Volume ${money(maxNotional())} USD.`, 'warning');
     const occupiedSlots = new Set(state.positions.map(position => position.slot));
     let slot = 0;
     while (occupiedSlots.has(slot) && slot < MAX_ENTRIES) slot++;
@@ -268,7 +275,10 @@
     config[field] = parsed;
     if (!validTpConfig()) {
       config[field] = previous;
+      tpConfigError = true;
       showFeedback('Tổng Close (%) của 3 TP không được vượt quá 100%.', 'warning');
+    } else {
+      tpConfigError = false;
     }
     persist(); renderAll();
   }
@@ -298,14 +308,17 @@
   }
 
   function deletePosition(id) {
-    state.positions = state.positions.filter(position => position.id !== id);
-    persist(); renderAll(); showFeedback('Entry đã được xóa.');
+    const position = state.positions.find(item => item.id === id);
+    if (!position) return;
+    state.positions = state.positions.filter(item => item.id !== id);
+    if (Number.isInteger(position.slot)) state.entryHistory[position.slot] = null;
+    persist(); renderAll(); showFeedback('Position đã được xóa và Position History đã được cập nhật.');
   }
 
   function renderAll() {
     renderConfiguration();
     renderPositions();
-    renderEntryHistory();
+    renderPositionHistory();
     renderSummary();
     $('#addPosition').disabled = state.positions.length >= MAX_ENTRIES || remainingCapacity() <= 0;
   }
@@ -347,5 +360,6 @@
   $('#resetPortfolio').addEventListener('click', () => {
     state = freshState(); persist(); renderAll(); showFeedback('Portfolio đã được reset.');
   });
+  tpConfigError = !validTpConfig();
   renderAll();
 })();

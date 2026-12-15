@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>05. Portfolio &amp; TP Simulator | TRADING SYSTEM</title>
+<title>04. TP Simulator | TRADING SYSTEM</title>
 <link rel="stylesheet" href="../assets/css/common.css">
 <link rel="stylesheet" href="../assets/css/portfolio-tp-simulator.css">
 <script defer src="../assets/js/navigation.js"></script>
@@ -16,13 +16,16 @@
 <a href="strategy-rules.html">01. Trading Rules</a>
 <a href="entry-management.html">02. Entry Management</a>
 <a href="profit-allocation.html">03. Profit Allocation</a>
-<a href="account-status.html">04. Account Status</a>
-<a href="portfolio-tp-simulator.html">05. Portfolio &amp; TP Simulator</a>
+<a href="portfolio-tp-simulator.html">04. TP Simulator</a>
 </nav>
 <main id="portfolioApp">
 <section class="section">
-<div class="section-title-row"><h2>Asset Setting</h2><button class="secondary" id="resetPortfolio" type="button">Reset Portfolio</button></div>
+<div class="section-title-row"><h2>Account Settings</h2><button class="secondary" id="resetPortfolio" type="button">Reset Portfolio</button></div>
 <div id="portfolioConfigBody" class="portfolio-config-layout"></div>
+</section>
+<section class="section">
+<div class="section-title-row"><h2>Account Summary</h2><button class="secondary" id="resetSimulation" type="button">Reset TP Simulation</button></div>
+<div class="summary-grid" id="portfolioSummary"></div>
 </section>
 <section class="section">
 <div class="section-title-row"><h2>Position Management</h2><span class="muted">Tối đa 3 Entries cho toàn Portfolio</span></div>
@@ -37,17 +40,13 @@
 <div id="positionsBody" class="positions-list"></div>
 </section>
 <section class="section">
-<div class="section-title-row"><h2>Entry History</h2><span class="muted">3 vị trí cố định · tự cập nhật theo Position Management</span></div>
+<div class="section-title-row"><h2>Position History</h2><span class="muted">3 vị trí cố định · tự cập nhật theo Position Management</span></div>
 <div class="table-wrapper">
-<table class="entry-history-table">
+<table class="position-history-table">
 <thead><tr><th>Position</th><th>Asset</th><th>Direction</th><th>Volume (USD)</th><th>Entry Price (USD)</th><th>Last Updated</th></tr></thead>
-<tbody id="entryHistoryBody"></tbody>
+<tbody id="positionHistoryBody"></tbody>
 </table>
 </div>
-</section>
-<section class="section">
-<div class="section-title-row"><h2>Portfolio Summary</h2><button class="secondary" id="resetSimulation" type="button">Reset TP Simulation</button></div>
-<div class="summary-grid" id="portfolioSummary"></div>
 </section>
 </main>
 </div>
