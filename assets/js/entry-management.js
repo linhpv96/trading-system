@@ -187,7 +187,7 @@ function renderSimulationHistory() {
     }
     const dateValue = getDateValue('date' + accountNo);
     const values = [
-      [`Account ${accountNo}`, 'Account'],
+      [`A${accountNo}`, 'Account'],
       [account?.entry ? money(account.entry) : '—', 'Entry Price'],
       [Number(account?.volume) > 0 ? money(account.volume) : '—', 'Volume (USD)'],
       [dateValue ? displayDate(dateValue) : '—', 'DCA Date'],

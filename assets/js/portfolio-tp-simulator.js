@@ -7,7 +7,7 @@
     { id: 'tp-2', deviation: 10, closePercent: 30 },
     { id: 'tp-3', deviation: 15, closePercent: 20 }
   ];
-  const MAX_ENTRIES = 3;
+  const MAX_ENTRIES = 5;
   const $ = selector => document.querySelector(selector);
   const number = value => Number.isFinite(Number(value)) ? Number(value) : 0;
   const money = value => number(value).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
@@ -21,7 +21,7 @@
       assetPrices: { BTC: 0, ETH: 0, XAU: 0 },
       tpConfigs: defaultTpConfigs(),
       positions: [],
-      entryHistory: [null, null, null]
+      entryHistory: Array(MAX_ENTRIES).fill(null)
     };
   }
 
@@ -198,14 +198,14 @@
           <tbody>${tpRows}</tbody>
         </table>
       </article>`;
-    }).join('') : '<div class="empty-state">Chưa có Entry. Hãy thêm tối đa 3 Entries cho Portfolio.</div>';
+    }).join('') : '<div class="empty-state">Chưa có Entry. Hãy thêm tối đa 5 Entries cho Portfolio.</div>';
   }
 
 
   function renderPositionHistory() {
     const rows = Array.from({ length: MAX_ENTRIES }, (_, index) => {
       const item = state.entryHistory[index];
-      return `<tr><th>Position ${index + 1}</th><td>${item ? escapeHtml(item.asset) : '—'}</td>
+      return `<tr><th>P${index + 1}</th><td>${item ? escapeHtml(item.asset) : '—'}</td>
         <td>${item ? escapeHtml(item.direction) : '—'}</td>
         <td>${item ? money(item.initialVolume) : '—'}</td>
         <td>${item ? money(item.entryPrice) : '—'}</td>
@@ -248,7 +248,7 @@
     const direction = $('#positionDirection').value;
     const entryPrice = number($('#entryPrice').value);
     const initialVolume = number($('#entryVolume').value);
-    if (state.positions.length >= MAX_ENTRIES) return showFeedback('Portfolio đã đạt giới hạn 3 Entries.', 'warning');
+    if (state.positions.length >= MAX_ENTRIES) return showFeedback('Portfolio đã đạt giới hạn 5 Entries.', 'warning');
     if (entryPrice <= 0 || initialVolume <= 0) return showFeedback('Entry Price và Volume phải lớn hơn 0.', 'warning');
     if (!validTpConfig()) return showFeedback('TP Configuration không hợp lệ: tổng Close (%) không được vượt quá 100%.', 'warning');
     if (totalEntryVolume() + initialVolume > maxNotional() + 1e-8) return showFeedback(`Không thể thêm Entry: tổng Volume vượt Max Volume ${money(maxNotional())} USD.`, 'warning');
