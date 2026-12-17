@@ -747,3 +747,219 @@ body.page-entry-management > .container > .section:first-of-type > .section-titl
 body.page-profit-allocation #profitAllocationSection > .section-title-row h2 {
   margin: 0;
 }
+
+
+/* v1: authoritative navigation-tab sizing shared by every page.
+   Overrides legacy per-page rules without changing page content or trading logic. */
+body.page-strategy-rules nav.page-tabs,
+body.page-entry-management nav.page-tabs,
+body.page-profit-allocation nav.page-tabs,
+body.page-account-status nav.page-tabs,
+body.page-portfolio-tp nav.page-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px !important;
+  margin: 10px 0 12px !important;
+  padding: 5px !important;
+}
+
+body.page-strategy-rules nav.page-tabs a,
+body.page-entry-management nav.page-tabs a,
+body.page-profit-allocation nav.page-tabs a,
+body.page-account-status nav.page-tabs a,
+body.page-portfolio-tp nav.page-tabs a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 11px !important;
+  font-size: 12px !important;
+  line-height: 1.2 !important;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  body.page-strategy-rules nav.page-tabs,
+  body.page-entry-management nav.page-tabs,
+  body.page-profit-allocation nav.page-tabs,
+  body.page-account-status nav.page-tabs,
+  body.page-portfolio-tp nav.page-tabs {
+    flex-wrap: nowrap !important;
+    gap: 4px !important;
+    margin: 7px 0 8px !important;
+    padding: 4px !important;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  body.page-strategy-rules nav.page-tabs a,
+  body.page-entry-management nav.page-tabs a,
+  body.page-profit-allocation nav.page-tabs a,
+  body.page-account-status nav.page-tabs a,
+  body.page-portfolio-tp nav.page-tabs a {
+    flex: 0 0 auto !important;
+    padding: 6px 8px !important;
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+  }
+}
+
+
+/* v2: one shared navigation specification for all four primary pages.
+   !important prevents legacy page-level rules from changing tab dimensions. */
+body.page-strategy-rules nav.page-tabs,
+body.page-entry-management nav.page-tabs,
+body.page-profit-allocation nav.page-tabs,
+body.page-portfolio-tp nav.page-tabs {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 5px !important;
+  margin: 10px 0 12px !important;
+  padding: 5px !important;
+  box-sizing: border-box !important;
+}
+
+body.page-strategy-rules nav.page-tabs a,
+body.page-entry-management nav.page-tabs a,
+body.page-profit-allocation nav.page-tabs a,
+body.page-portfolio-tp nav.page-tabs a {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  box-sizing: border-box !important;
+  min-height: 29px !important;
+  margin: 0 !important;
+  padding: 7px 11px !important;
+  font-family: inherit !important;
+  font-size: 12px !important;
+  line-height: 1.2 !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+  transform: none !important;
+}
+
+@media (max-width: 600px) {
+  body.page-strategy-rules nav.page-tabs,
+  body.page-entry-management nav.page-tabs,
+  body.page-profit-allocation nav.page-tabs,
+  body.page-portfolio-tp nav.page-tabs {
+    flex-wrap: nowrap !important;
+    gap: 4px !important;
+    margin: 7px 0 8px !important;
+    padding: 4px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  body.page-strategy-rules nav.page-tabs a,
+  body.page-entry-management nav.page-tabs a,
+  body.page-profit-allocation nav.page-tabs a,
+  body.page-portfolio-tp nav.page-tabs a {
+    flex: 0 0 auto !important;
+    min-height: 26px !important;
+    padding: 6px 8px !important;
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+  }
+}
+
+
+/* v3: final alignment fix for the four primary navigation pages.
+   Normalize page gutters as well as the navigation bar itself.
+   This removes the 12px vs 14px body-padding difference that shifted
+   the Account Status navigation relative to tabs 01–03. */
+body.page-strategy-rules,
+body.page-entry-management,
+body.page-profit-allocation,
+body.page-portfolio-tp {
+  padding: 14px !important;
+}
+
+body.page-strategy-rules nav.page-tabs,
+body.page-entry-management nav.page-tabs,
+body.page-profit-allocation nav.page-tabs,
+body.page-portfolio-tp nav.page-tabs {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  justify-content: flex-start !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-height: 39px !important;
+  margin: 10px 0 12px !important;
+  padding: 5px !important;
+  gap: 5px !important;
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+}
+
+body.page-strategy-rules nav.page-tabs a,
+body.page-entry-management nav.page-tabs a,
+body.page-profit-allocation nav.page-tabs a,
+body.page-portfolio-tp nav.page-tabs a {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  flex: 0 0 auto !important;
+  min-height: 29px !important;
+  height: 29px !important;
+  margin: 0 !important;
+  padding: 7px 11px !important;
+  font-family: Arial, sans-serif !important;
+  font-size: 12px !important;
+  line-height: 1.2 !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  vertical-align: middle !important;
+  transform: none !important;
+}
+
+@media (max-width: 600px) {
+  body.page-strategy-rules,
+  body.page-entry-management,
+  body.page-profit-allocation,
+  body.page-portfolio-tp {
+    padding:
+      max(9px, env(safe-area-inset-top))
+      max(9px, env(safe-area-inset-right))
+      max(9px, env(safe-area-inset-bottom))
+      max(9px, env(safe-area-inset-left)) !important;
+  }
+
+  body.page-strategy-rules nav.page-tabs,
+  body.page-entry-management nav.page-tabs,
+  body.page-profit-allocation nav.page-tabs,
+  body.page-portfolio-tp nav.page-tabs {
+    flex-wrap: nowrap !important;
+    min-height: 34px !important;
+    margin: 7px 0 8px !important;
+    padding: 4px !important;
+    gap: 4px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  body.page-strategy-rules nav.page-tabs a,
+  body.page-entry-management nav.page-tabs a,
+  body.page-profit-allocation nav.page-tabs a,
+  body.page-portfolio-tp nav.page-tabs a {
+    flex: 0 0 auto !important;
+    min-height: 26px !important;
+    height: 26px !important;
+    padding: 6px 8px !important;
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+  }
+}

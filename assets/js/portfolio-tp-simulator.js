@@ -8,6 +8,13 @@
     { id: 'tp-3', deviation: 15, closePercent: 20 }
   ];
   const MAX_ENTRIES = 5;
+  const PRICE_REFRESH_MS = 30_000;
+  const OKX_TICKER_URL = 'https://www.okx.com/api/v5/market/ticker';
+  const OKX_INSTRUMENTS = {
+    BTC: 'BTC-USDT-SWAP',
+    ETH: 'ETH-USDT-SWAP',
+    XAU: 'XAU-USDT-SWAP'
+  };
   const $ = selector => document.querySelector(selector);
   const number = value => Number.isFinite(Number(value)) ? Number(value) : 0;
   const money = value => number(value).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
@@ -19,6 +26,7 @@
     return {
       settings: { initialBalance: 2000, leverage: 3 },
       assetPrices: { BTC: 0, ETH: 0, XAU: 0 },
+      assetPriceUpdatedAt: { BTC: null, ETH: null, XAU: null },
       tpConfigs: defaultTpConfigs(),
       positions: [],
       entryHistory: Array(MAX_ENTRIES).fill(null)
@@ -32,6 +40,7 @@
       const state = freshState();
       state.settings = { ...state.settings, ...(saved.settings || {}) };
       state.assetPrices = { ...state.assetPrices, ...(saved.assetPrices || {}) };
+      state.assetPriceUpdatedAt = { ...state.assetPriceUpdatedAt, ...(saved.assetPriceUpdatedAt || {}) };
       // Migrate the v50 per-asset TP configuration into one portfolio-wide configuration.
       let oldConfigs = saved.tpConfigs;
       if (!Array.isArray(oldConfigs)) {
@@ -86,6 +95,7 @@
 
   let state = loadState();
   let tpConfigError = false;
+  const priceStatuses = Object.fromEntries(ASSETS.map(asset => [asset, { state: 'loading', message: 'Đang kết nối OKX…' }]));
   const persist = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   function historySnapshot(position, slot) {
     return {
@@ -146,11 +156,21 @@
     const tpCells = field => state.tpConfigs.map((config, index) =>
       `<td><input data-tp-config="${config.id}" data-tp-field="${field}" aria-label="TP${index + 1} ${field}" type="number" min="${field === 'deviation' ? '0.01' : '0'}" ${field === 'closePercent' ? 'max="100" step="10"' : 'step="any"'} value="${config[field]}"></td>`
     ).join('');
-    const assetFields = ASSETS.map(asset => `
-      <div class="field">
-        <label for="assetPrice${asset}">${asset} Current Price</label>
-        <input id="assetPrice${asset}" data-asset-price="${asset}" aria-label="${asset} Current Price" type="number" min="0" step="${asset === 'BTC' ? '500' : '100'}" value="${currentPrice(asset) || ''}">
-      </div>`).join('');
+    const assetFields = ASSETS.map(asset => {
+      const status = priceStatuses[asset];
+      const updatedAt = state.assetPriceUpdatedAt[asset]
+        ? new Date(state.assetPriceUpdatedAt[asset]).toLocaleTimeString()
+        : 'Chưa có dữ liệu';
+      return `
+      <div class="field market-price-field">
+        <label for="assetPrice${asset}"><span class="market-price-source">OKX · ${asset}-USDT</span></label>
+        <input id="assetPrice${asset}" data-asset-price="${asset}" aria-label="${asset} market price" type="number" min="0" step="any" value="${currentPrice(asset) || ''}" readonly aria-readonly="true">
+        <div class="market-price-meta">
+          <span class="market-price-status is-${escapeHtml(status.state)}" role="status">${escapeHtml(status.message)}</span>
+          <span class="market-price-updated">${escapeHtml(updatedAt)}</span>
+        </div>
+      </div>`;
+    }).join('');
     $('#portfolioConfigBody').innerHTML = `
       <div class="config-top-grid">
         <div class="field"><label for="initialBalance">Initial Balance (USD)</label><input id="initialBalance" type="number" min="0" step="any" value="${state.settings.initialBalance}"></div>
@@ -315,6 +335,60 @@
     persist(); renderAll(); showFeedback('Position đã được xóa và Position History đã được cập nhật.');
   }
 
+  function updateMarketPriceUI(asset) {
+    const input = $(`#assetPrice${asset}`);
+    const status = priceStatuses[asset];
+    if (input) input.value = currentPrice(asset) > 0 ? String(currentPrice(asset)) : '';
+    const statusElement = $(`#assetPrice${asset}`)?.parentElement?.querySelector('.market-price-status');
+    const updatedElement = $(`#assetPrice${asset}`)?.parentElement?.querySelector('.market-price-updated');
+    if (statusElement) {
+      statusElement.className = `market-price-status is-${status.state}`;
+      statusElement.textContent = status.message;
+    }
+    if (updatedElement) {
+      updatedElement.textContent = state.assetPriceUpdatedAt[asset]
+        ? new Date(state.assetPriceUpdatedAt[asset]).toLocaleTimeString()
+        : 'Chưa có dữ liệu';
+    }
+  }
+
+  async function fetchAssetPrice(asset) {
+    const instrument = OKX_INSTRUMENTS[asset];
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 12_000);
+    try {
+      const url = `${OKX_TICKER_URL}?instId=${encodeURIComponent(instrument)}`;
+      const response = await fetch(url, { method: 'GET', cache: 'no-store', signal: controller.signal });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const payload = await response.json();
+      if (payload.code !== '0' || !Array.isArray(payload.data)) {
+        throw new Error(payload.msg || `OKX error ${payload.code || 'unknown'}`);
+      }
+      const ticker = payload.data.find(item => item.instId === instrument);
+      const price = Number(ticker?.last);
+      if (!ticker || !Number.isFinite(price) || price <= 0) throw new Error('Không có giá hợp lệ từ OKX.');
+      state.assetPrices[asset] = price;
+      state.assetPriceUpdatedAt[asset] = ticker.ts ? new Date(Number(ticker.ts)).toISOString() : new Date().toISOString();
+      priceStatuses[asset] = { state: 'success', message: 'Đã kết nối OKX' };
+    } catch (error) {
+      const reason = error.name === 'AbortError' ? 'OKX phản hồi quá thời gian.' : error.message;
+      priceStatuses[asset] = {
+        state: 'error',
+        message: currentPrice(asset) > 0 ? `Lỗi cập nhật · giữ giá gần nhất (${reason})` : `Không lấy được giá · ${reason}`
+      };
+      console.warn(`Unable to fetch ${asset} price from OKX.`, error);
+    } finally {
+      window.clearTimeout(timeout);
+      updateMarketPriceUI(asset);
+    }
+  }
+
+  async function refreshMarketPrices() {
+    await Promise.all(ASSETS.map(fetchAssetPrice));
+    persist();
+    renderSummary();
+  }
+
   function renderAll() {
     renderConfiguration();
     renderPositions();
@@ -336,11 +410,6 @@
       state.settings.leverage = value; persist(); renderAll();
     } else if (target.matches('[data-tp-field]')) {
       updateTpConfig({ dataset: { tpConfig: target.dataset.tpConfig } }, target.dataset.tpField, target.value);
-    } else if (target.matches('[data-asset-price]')) {
-      const asset = target.dataset.assetPrice;
-      const value = number(target.value);
-      if (value < 0) return renderAll();
-      state.assetPrices[asset] = value; persist(); renderAll();
     }
   });
   $('#positionsBody').addEventListener('change', event => {
@@ -358,8 +427,18 @@
     persist(); renderAll(); showFeedback('TP Simulation đã được reset.');
   });
   $('#resetPortfolio').addEventListener('click', () => {
-    state = freshState(); persist(); renderAll(); showFeedback('Portfolio đã được reset.');
+    const assetPrices = { ...state.assetPrices };
+    const assetPriceUpdatedAt = { ...state.assetPriceUpdatedAt };
+    state = freshState();
+    state.assetPrices = assetPrices;
+    state.assetPriceUpdatedAt = assetPriceUpdatedAt;
+    persist(); renderAll(); showFeedback('Portfolio đã được reset.');
   });
   tpConfigError = !validTpConfig();
+  ASSETS.forEach(asset => {
+    if (currentPrice(asset) > 0) priceStatuses[asset] = { state: 'stale', message: 'Giá đã lưu · đang cập nhật' };
+  });
   renderAll();
+  refreshMarketPrices();
+  window.setInterval(refreshMarketPrices, PRICE_REFRESH_MS);
 })();

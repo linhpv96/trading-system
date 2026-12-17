@@ -14,10 +14,10 @@
   
 </header>
 <nav class="page-tabs" aria-label="Main navigation">
-  <a href="strategy-rules.html">01. Trading Rules</a>
-  <a href="entry-management.html">02. Entry Management</a>
-  <a href="profit-allocation.html">03. Profit Allocation</a>
-  <a href="portfolio-tp-simulator.html">04. TP Simulator</a>
+<a href="strategy-rules.html">01. Trading Rules</a>
+<a href="entry-management.html">02. Entry Management</a>
+<a href="profit-allocation.html">03. Profit Allocation</a>
+<a href="portfolio-tp-simulator.html">04. Account Status</a>
 </nav>
 <section class="section">
   <div class="section-title-row">
@@ -34,9 +34,12 @@
       <div class="field-error" id="balanceError"></div>
     </div>
     <div class="field">
-      <label for="currentPrice">Current Price (USD)</label>
-      <input type="number" id="currentPrice" value="50000" min="0" step="100" aria-describedby="currentPriceError">
-      <div class="field-error" id="currentPriceError"></div>
+      <label for="asset">Trading Asset</label>
+      <select id="asset" aria-label="Trading Asset">
+        <option value="BTC">BTC</option>
+        <option value="ETH">ETH</option>
+        <option value="XAU">XAU</option>
+      </select>
     </div>
     <div class="field">
       <label for="leverage">Leverage</label>
@@ -52,17 +55,27 @@
       <input type="number" id="dcaPercent" value="5" min="0.01" max="99" step="any" disabled>
     </div>
     <div class="field">
-      <label for="dcaDays">Calendar Days Elapsed</label>
+      <label for="dcaDays">Days Elapsed</label>
       <input type="number" id="dcaDays" value="3" min="0" step="1" disabled>
     </div>
   </div>
+  <section class="market-prices-panel" aria-labelledby="market-prices-title">
+    <h3 id="market-prices-title">Current Market Prices (OKX)</h3>
+    <div class="market-prices-row">
+      <div class="market-price-item" data-market-asset="BTC"><span class="market-price-asset">BTC</span><strong id="marketPriceBTC">—</strong><span class="market-price-status is-loading" id="marketStatusBTC">Đang kết nối…</span><small id="marketUpdatedBTC">Chưa có dữ liệu</small></div>
+      <div class="market-price-item" data-market-asset="ETH"><span class="market-price-asset">ETH</span><strong id="marketPriceETH">—</strong><span class="market-price-status is-loading" id="marketStatusETH">Đang kết nối…</span><small id="marketUpdatedETH">Chưa có dữ liệu</small></div>
+      <div class="market-price-item" data-market-asset="XAU"><span class="market-price-asset">XAU</span><strong id="marketPriceXAU">—</strong><span class="market-price-status is-loading" id="marketStatusXAU">Đang kết nối…</span><small id="marketUpdatedXAU">Chưa có dữ liệu</small></div>
+    </div>
+    <input type="hidden" id="currentPrice" value="">
+    <div class="field-error" id="currentPriceError"></div>
+  </section>
   <section class="trading-settings-history" aria-labelledby="trading-settings-history-title">
     <div class="subsection-heading">
       <div><h3 id="trading-settings-history-title">Trading Setting History</h3></div>
     </div>
     <div class="table-wrapper settings-history-wrapper">
       <table class="settings-history-table">
-        <thead><tr><th>UPDATED AT</th><th>BALANCE (USD)</th><th>LEVERAGE</th><th>DCA DEVIATION</th><th>DCA INTERVAL</th></tr></thead>
+        <thead><tr><th>UPDATED AT</th><th>BALANCE (USD)</th><th>TRADING ASSET</th><th>LEVERAGE</th><th>TRADING DIRECTION</th><th>DCA DEVIATION (%)</th><th>DAYS ELAPSED</th></tr></thead>
         <tbody id="tradingSettingsHistoryBody"></tbody>
       </table>
     </div>
@@ -71,6 +84,7 @@
 <section class="section account-simulation-section">
   <div class="subsection-heading account-simulation-heading">
     <h3>Account Simulation</h3>
+    <p id="simulationMarketContext" class="simulation-market-context">Asset: BTC · Current Price: —</p>
   </div>
   <div class="table-wrapper account-management-wrapper">
     <table class="account-table">
@@ -118,7 +132,7 @@
   </div>
   <div class="table-wrapper simulation-history-wrapper">
     <table class="simulation-history-table">
-      <thead><tr><th>ACCOUNT</th><th>ENTRY PRICE</th><th>VOLUME (USD)</th><th>DCA DATE</th><th>DCA PRICE</th><th>UNREALIZED PNL (USD)</th><th>LAST UPDATED</th></tr></thead>
+      <thead><tr><th>ACCOUNT</th><th>ASSET</th><th>ENTRY PRICE</th><th>VOLUME (USD)</th><th>DCA DATE</th><th>DCA PRICE</th><th>CURRENT PRICE (USD)</th><th>UNREALIZED PNL (USD)</th><th>LAST UPDATED</th></tr></thead>
       <tbody id="simulationHistoryBody"></tbody>
     </table>
   </div>

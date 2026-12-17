@@ -92,3 +92,33 @@ body.page-portfolio-tp { padding:14px; }
  .position-card-heading { gap:6px; }
  .compact-action { padding:4px 5px !important; font-size:9px !important; }
 }
+
+
+/* OKX market price fields */
+.market-price-field input[readonly] {
+  background: var(--surface-muted, #f3f4f6);
+  color: var(--text-primary, #111827);
+  cursor: not-allowed;
+  font-weight: 700;
+}
+.market-price-source {
+  display: block;
+  margin-top: 3px;
+  color: var(--text-muted, #6b7280);
+  font-size: 11px;
+  font-weight: 400;
+}
+.market-price-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin-top: 5px;
+  font-size: 11px;
+}
+.market-price-status { font-weight: 600; }
+.market-price-status.is-success { color: #15803d; }
+.market-price-status.is-loading,
+.market-price-status.is-stale { color: #a16207; }
+.market-price-status.is-error { color: #b91c1c; }
+.market-price-updated { color: var(--text-muted, #6b7280); }

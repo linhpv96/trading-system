@@ -1,4 +1,24 @@
+## Release v3
+- Sửa lệch thanh navigation của tab 04 bằng cách đồng bộ `body padding` của cả 4 trang.
+- Đồng bộ chiều rộng, chiều cao, vị trí, flex alignment, gap và kích thước từng tab.
+- Desktop: body padding 14px; tab bar min-height 39px; tab height 29px; font-size 12px.
+- Mobile: body padding 9px (có tính safe-area); tab bar min-height 34px; tab height 26px; font-size 10px.
+- Không thay đổi nội dung nghiệp vụ, JavaScript tính toán hoặc LocalStorage keys.
+
 # TRADING SYSTEM — Multi-page Application
+
+## Release v2
+- Gỡ tab `04. Account Status` (module Account Status cũ) khỏi thanh điều hướng chính.
+- Đổi tab `05. Portfolio & TP Simulator` thành `04. Account Status`.
+- Đồng bộ kích thước, font-size, padding, line-height và khoảng cách thanh tab trên 4 trang chính.
+- Giữ nguyên module `account-status.html` và các file nghiệp vụ liên quan trong source; chỉ bỏ liên kết khỏi navigation.
+- Không thay đổi logic giao dịch, công thức tính toán hoặc LocalStorage keys.
+
+## Release v1
+- Đồng bộ kích thước, cỡ chữ, padding và khoảng cách của thanh điều hướng trên cả 5 trang.
+- Đồng bộ danh sách và thứ tự 5 tab trên tất cả các trang; bổ sung Account Status và Portfolio & TP Simulator vào những trang còn thiếu.
+- Giữ nguyên nội dung nghiệp vụ, JavaScript, công thức tính toán và LocalStorage keys.
+- Đây là bản đánh số lại từ v1 theo yêu cầu; không phải thay đổi chiến lược giao dịch.
 
 ## Cấu trúc thư mục
 ```text
@@ -37,7 +57,7 @@ BTC-Trading-System/
 ## Nguyên tắc tách trang
 - Giữ lại nội dung giao diện, IDs, hàm xử lý, công thức và LocalStorage keys từ file nguồn `index(5).html`.
 - Chỉ chuyển phần Entry Management sang `entry-management.html`, Profit Allocation sang `profit-allocation.html`, Account Status sang `account-status.html`, Strategy Rules sang `strategy-rules.html`.
-- Các trang dùng chung CSS và thanh tab điều hướng.
+- Cả 5 trang dùng chung CSS điều hướng và cùng một danh sách 5 tab.
 - Campaign và Allocation History vẫn lưu bằng LocalStorage trên cùng origin.
 - Entry Management tiếp tục giữ 4 Accounts theo chiến lược hiện tại.
 - Account Status là khu vực quản lý riêng Account 1 và Account 2, mỗi Account tối đa 3 Positions; không thay đổi Entry Management.
@@ -168,3 +188,30 @@ BTC-Trading-System/
 - Expanded the TP matrix to full width, reduced numeric field height, and placed the Close percentage validation note beneath it.
 - Set Close (%) spinner increments to 10; BTC Current Price increments to 500 and ETH/XAU increments to 100.
 - Renamed Position headings and added a fixed three-slot Entry History. History snapshots update when a position is created or edited; deleting a position does not erase its historical snapshot, and reusing that slot replaces its snapshot.
+
+
+## Release v4 – OKX Current Price (Account Status)
+- Added automatic BTC, ETH and XAU price retrieval from OKX public ticker REST API.
+- Instruments: BTC-USDT-SWAP, ETH-USDT-SWAP and XAU-USDT-SWAP.
+- Prices use the latest traded price (`last`) and refresh every 30 seconds.
+- Current Price fields are read-only; last successful values remain available if an API request fails.
+- Displays per-asset connection status and the last market-data timestamp.
+- Market prices remain intact when Reset Portfolio is used.
+- No API key or backend is required.
+
+
+## Release v5
+- Tab 04 OKX price source labels display BTC-USDT, ETH-USDT and XAU-USDT while retaining the existing Swap instrument IDs for data retrieval.
+- Tab 02 Entry Management now supports BTC, ETH and XAU selection.
+- Current Price is read-only, fetched from OKX Public Ticker API for the selected asset, refreshed every 30 seconds, and cached in LocalStorage.
+- Active Campaign locks its selected asset; current price updates continue for that asset and update the Campaign's live price used by Simulation History.
+- Trading Setting History now records the selected asset.
+
+
+## Version 6 Updates
+- Removed redundant asset-specific "Current Price" labels from Tab 04 while retaining accessible field labels.
+- Separated the three live OKX market prices (BTC, ETH, XAU) into one dedicated horizontal quote strip in Tab 02.
+- Made all six Trading Settings editable through Edit Settings during an active Campaign; saving settings records the updated configuration.
+- Corrected Trading Setting History column order and expanded it to show all six settings plus update time.
+- Updated the active Campaign asset and its quote together; Account Simulation and Simulation History recalculate unrealized PnL from that asset's latest OKX price.
+- Refreshes all three asset quotes every 30 seconds and retains cached prices if a request fails.

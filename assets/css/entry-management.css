@@ -605,3 +605,55 @@
 .settings-history-table td { font-size: 0.88rem; }
 .settings-history-table tbody tr:first-child { background: var(--surface-subtle, #f8fafc); font-weight: 600; }
 .settings-history-empty { color: var(--muted, #64748b); text-align: center !important; padding: 18px !important; }
+
+
+/* v5: OKX market price field and asset selector. */
+.page-entry-management .market-price-field .market-price-source {
+  display: inline-block;
+  margin-left: 5px;
+  color: #64748b;
+  font-size: 0.78em;
+  font-weight: 500;
+}
+.page-entry-management .market-price-field .market-price-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+  font-size: 11px;
+}
+.page-entry-management .market-price-status { color: #64748b; }
+.page-entry-management .market-price-status.is-success { color: #15803d; }
+.page-entry-management .market-price-status.is-error { color: #b91c1c; }
+.page-entry-management .market-price-status.is-stale { color: #b45309; }
+.page-entry-management #currentPrice[readonly] { background: #f8fafc; cursor: not-allowed; }
+@media (max-width: 600px) {
+  .page-entry-management .market-price-field .market-price-meta { flex-wrap: wrap; font-size: 9px; }
+  .page-entry-management .market-price-field .market-price-source { margin-left: 2px; }
+}
+
+
+/* v6: separate live quote strip from the six editable Trading Settings. */
+.page-entry-management .market-prices-panel { margin: 16px 0 4px; }
+.page-entry-management .market-prices-panel h3 { margin: 0 0 9px; font-size: 0.92rem; }
+.page-entry-management .market-prices-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.page-entry-management .market-price-item { min-width: 0; display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 4px 10px; padding: 10px 12px; border: 1px solid var(--border, #e2e8f0); border-radius: 8px; background: var(--surface-subtle, #f8fafc); }
+.page-entry-management .market-price-asset { font-weight: 700; color: var(--text, #0f172a); }
+.page-entry-management .market-price-item strong { text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.page-entry-management .market-price-item .market-price-status,
+.page-entry-management .market-price-item small { grid-column: 1 / -1; font-size: 10px; }
+.page-entry-management .market-price-item small { color: var(--muted, #64748b); }
+.page-entry-management .market-price-item .market-price-status { overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .page-entry-management .market-prices-row { gap: 6px; }
+  .page-entry-management .market-price-item { padding: 8px 6px; gap: 4px; }
+  .page-entry-management .market-price-item strong { font-size: 12px; }
+  .page-entry-management .market-price-item .market-price-status,
+  .page-entry-management .market-price-item small { font-size: 9px; }
+}
+
+.page-entry-management .simulation-market-context { margin: 0 0 0 auto; color: var(--muted, #64748b); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) { .page-entry-management .simulation-market-context { width: 100%; margin: 4px 0 0; } }
+
+@media (max-width: 900px) { .page-entry-management .simulation-history-table tbody td:nth-child(9) { grid-column: 1 / -1; } }
