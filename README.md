@@ -240,3 +240,24 @@ BTC-Trading-System/
 - Restored visible connection and update metadata without repeating them inside each asset card.
 - Matched desktop styling across both tabs and added mobile-specific sizing, three-column card constraints, and narrower-screen font adjustments to prevent quote clipping.
 - Kept the existing OKX polling, per-asset quote values, cache, and status tracking logic; the header status summarizes all three assets and the footer shows the latest successful update time.
+
+
+## v11 – Market Price UI consistency
+- Renamed the market-price heading to `Market Price` in Tab 02 and Tab 04.
+- Standardized asset labels as `BTCUSD`, `ETHUSD`, and `XAUUSD`.
+- Removed the `USD` suffix from displayed market-price values in Tab 02 to match Tab 04.
+- Reduced asset-label emphasis and removed bold emphasis from the OKX connection text.
+- Matched heading typography, label color, and label weight across both tabs.
+
+## v12 – Account Settings typography alignment
+- Kept Tab 02 Trading Settings unchanged as the typography reference.
+- Matched Tab 04 Account Settings desktop input text to 14px and mobile input text to 12px.
+- Matched Account Settings control heights and padding to Tab 02 (42px desktop, 32px mobile).
+- Normalized Account Settings labels to 12px across desktop and mobile.
+- Matched the Max Volume output typography and control dimensions to the adjacent inputs.
+
+## v13 – Mobile Account Settings input sizing
+- Matched Tab 04 Initial Balance (USD) and Leverage (x) fields to Tab 02 Balance (USD) on mobile.
+- Applied the same 600px mobile breakpoint as Tab 02, preventing desktop-sized 14px text at widths from 561px to 600px.
+- Standardized mobile input font size to 12px, height to 32px, and padding to 5px 6px.
+- Left Tab 02 unchanged.

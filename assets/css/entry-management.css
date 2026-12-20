@@ -804,3 +804,10 @@
  .page-entry-management .market-price-item { padding:8px 5px; }
  .page-entry-management .market-price-item strong { font-size:10px !important; letter-spacing:-.55px; }
 }
+
+
+/* v11: synchronize Market Price labels, values and header typography with Tab 04. */
+.page-entry-management .market-prices-panel h3 { color:#1f2937; font-size:1rem; font-weight:650; letter-spacing:-.2px; }
+.page-entry-management .market-price-asset { color:#64748b; font-size:14px; font-weight:500; letter-spacing:0; }
+.page-entry-management .market-price-connection { font-weight:400; }
+@media (max-width:600px) { .page-entry-management .market-prices-panel h3 { font-size:14px; } .page-entry-management .market-price-asset { font-size:11px; font-weight:500; } }

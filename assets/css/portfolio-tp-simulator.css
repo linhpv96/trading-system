@@ -275,3 +275,65 @@ body.page-portfolio-tp { padding:14px; }
  .page-portfolio-tp .market-price-item { padding:8px 5px; }
  .page-portfolio-tp .market-price-item input { font-size:10px !important; letter-spacing:-.55px; }
 }
+
+
+/* v11: synchronize Market Price labels, values and header typography with Tab 02. */
+.page-portfolio-tp .config-assets-title { color:#1f2937; font-size:1rem; font-weight:650; letter-spacing:-.2px; }
+.page-portfolio-tp .market-price-asset { color:#64748b; font-size:14px; font-weight:500; letter-spacing:0; }
+.page-portfolio-tp .market-price-connection { font-weight:400; }
+@media (max-width:560px) { .page-portfolio-tp .config-assets-title { font-size:14px; } .page-portfolio-tp .market-price-asset { font-size:11px; font-weight:500; } }
+
+/* v12: Match Tab 04 Account Settings typography and control sizing to
+   Tab 02 Trading Settings. Tab 02 remains the reference and is unchanged. */
+.page-portfolio-tp .config-top-grid .field label {
+  font-size: 12px;
+  line-height: 1.25;
+  margin-bottom: 5px;
+}
+.page-portfolio-tp .config-top-grid input,
+.page-portfolio-tp .config-top-grid .config-output {
+  width: 100%;
+  box-sizing: border-box;
+  height: 42px;
+  min-height: 42px;
+  padding: 8px 10px;
+  font-size: 14px !important;
+  line-height: 1.25;
+}
+@media (max-width: 560px) {
+  .page-portfolio-tp .config-top-grid .field label {
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  .page-portfolio-tp .config-top-grid input,
+  .page-portfolio-tp .config-top-grid .config-output {
+    height: 32px;
+    min-height: 32px;
+    padding: 5px 6px;
+    font-size: 12px !important;
+    line-height: 1.2;
+  }
+}
+
+/* v13: Mobile Account Settings fields follow Tab 02 Balance (USD).
+   Apply at the same 600px breakpoint used by Tab 02, including narrow
+   landscape/tablet widths that previously retained desktop typography. */
+@media (max-width: 600px) {
+  .page-portfolio-tp .config-top-grid .field {
+    min-width: 0;
+  }
+  .page-portfolio-tp .config-top-grid input#initialBalance,
+  .page-portfolio-tp .config-top-grid input#leverage {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    height: 32px;
+    min-height: 32px;
+    padding: 5px 6px;
+    font-size: 12px !important;
+    line-height: 1.25;
+    letter-spacing: normal;
+    -webkit-text-size-adjust: 100%;
+  }
+}

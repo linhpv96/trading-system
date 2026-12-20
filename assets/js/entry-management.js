@@ -687,7 +687,7 @@ function updateEntryMarketPriceUI(asset) {
     const priceNode = $('marketPrice' + symbol);
     const statusNode = $('marketStatus' + symbol);
     const updatedNode = $('marketUpdated' + symbol);
-    if (priceNode) priceNode.textContent = Number(marketPrices[symbol]) > 0 ? `${money(marketPrices[symbol])} USD` : '—';
+    if (priceNode) priceNode.textContent = Number(marketPrices[symbol]) > 0 ? `${money(marketPrices[symbol])}` : '—';
     if (statusNode) {
       statusNode.className = `market-price-status is-${marketPriceStatuses[symbol].state}`;
       statusNode.textContent = marketPriceStatuses[symbol].message;

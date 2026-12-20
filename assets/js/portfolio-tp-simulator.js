@@ -163,7 +163,7 @@
         : 'Chưa có dữ liệu';
       return `
       <div class="market-price-item" data-market-asset="${asset}">
-        <span class="market-price-asset">${asset}</span>
+        <span class="market-price-asset">${asset}USD</span>
         <input id="assetPrice${asset}" data-asset-price="${asset}" aria-label="${asset} market price" type="number" min="0" step="any" value="${currentPrice(asset) || ''}" readonly aria-readonly="true">
         <span class="market-price-status is-${escapeHtml(status.state)}" role="status" aria-label="${escapeHtml(status.message)}">${escapeHtml(status.message)}</span>
         <span class="market-price-updated">${escapeHtml(updatedAt)}</span>
@@ -188,7 +188,7 @@
         </div>
       </div>
       <div class="config-assets-section">
-        <div class="config-assets-header"><h3 class="config-assets-title">Current Market Price</h3><span class="market-price-connection is-loading" id="portfolioMarketConnection" role="status">Đang kết nối OKX…</span></div>
+        <div class="config-assets-header"><h3 class="config-assets-title">Market Price</h3><span class="market-price-connection is-loading" id="portfolioMarketConnection" role="status">Đang kết nối OKX…</span></div>
         <div class="config-assets-grid">${assetFields}</div>
         <div class="market-prices-footer"><span id="portfolioMarketUpdated">Updated —</span></div>
       </div>`;
