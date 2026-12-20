@@ -695,6 +695,18 @@ function updateEntryMarketPriceUI(asset) {
     if (updatedNode) updatedNode.textContent = marketPriceUpdatedAt[symbol]
       ? `Updated ${new Date(marketPriceUpdatedAt[symbol]).toLocaleTimeString('vi-VN')}` : 'Chưa có dữ liệu';
   });
+  const connectionNode = $('entryMarketConnection');
+  const updatedFooter = $('entryMarketUpdated');
+  if (connectionNode) {
+    const failed = ASSETS.find(symbol => marketPriceStatuses[symbol].state !== 'success');
+    const state = failed ? marketPriceStatuses[failed].state : 'success';
+    connectionNode.className = `market-price-connection is-${state}`;
+    connectionNode.textContent = failed ? marketPriceStatuses[failed].message : 'Đã kết nối OKX';
+  }
+  if (updatedFooter) {
+    const latest = ASSETS.map(symbol => marketPriceUpdatedAt[symbol]).filter(Boolean).sort().pop();
+    updatedFooter.textContent = latest ? `Updated ${new Date(latest).toLocaleTimeString('vi-VN')}` : 'Updated —';
+  }
   if (asset !== selectedAsset) return;
   $('currentPrice').value = Number(marketPrices[asset]) > 0 ? String(marketPrices[asset]) : '';
   const context = $('simulationMarketContext');

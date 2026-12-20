@@ -215,3 +215,28 @@ BTC-Trading-System/
 - Corrected Trading Setting History column order and expanded it to show all six settings plus update time.
 - Updated the active Campaign asset and its quote together; Account Simulation and Simulation History recalculate unrealized PnL from that asset's latest OKX price.
 - Refreshes all three asset quotes every 30 seconds and retains cached prices if a request fails.
+
+## v7 – Mobile UI refinement
+- Standardized the BTC, ETH and XAU live-price cards across Tab 02 and Tab 04, including asset and OKX instrument labels.
+- Kept all three market prices on one row on mobile and aligned the displayed price font size.
+- Reduced mobile typography for Tab 04 Position Management and Account Settings controls.
+- Reduced mobile typography for Tab 02 Account Simulation A1/A2/A3 inputs and values.
+
+## v8 – Unified Current Market Price UI
+- Standardized the BTC/ETH/XAU market-price tiles in Tab 02 and Tab 04 for desktop and mobile.
+- Each asset and its current price now appear on one compact line; removed the redundant `OKX · ASSET-USDT` label from the visible UI.
+- Kept live price polling, cached values, and status/update metadata in the application logic while hiding secondary status text from the compact quote strip.
+- Tab 04 now uses the same three-column quote strip and typography scale as Tab 02.
+
+
+## v9 – Current Market Price Status & Contrast
+- Khôi phục thông tin trạng thái kết nối OKX và thời điểm cập nhật giá trên Current Market Price của Tab 02 và Tab 04.
+- Hiển thị trạng thái kết nối và Updated time ở hàng metadata riêng bên dưới Asset + Price; giữ giá và tên tài sản trên cùng một dòng.
+- Tăng độ tương phản: giá màu xanh đen đậm, Asset màu slate, nền Card sáng và viền nhẹ; trạng thái kết nối thành công dùng màu xanh lá.
+- Đồng bộ kiểu chữ, khoảng cách và responsive giữa Tab 02 và Tab 04; giữ nguyên cơ chế fetch OKX, chu kỳ cập nhật và LocalStorage.
+
+## v10 – Current Market Price Responsive Dashboard
+- Reworked Current Market Price in Tab 02 and Tab 04 to follow the supplied reference layout: title and OKX connection badge in the header, three stacked asset/price cards, and a single Updated timestamp in the footer.
+- Restored visible connection and update metadata without repeating them inside each asset card.
+- Matched desktop styling across both tabs and added mobile-specific sizing, three-column card constraints, and narrower-screen font adjustments to prevent quote clipping.
+- Kept the existing OKX polling, per-asset quote values, cache, and status tracking logic; the header status summarizes all three assets and the footer shows the latest successful update time.

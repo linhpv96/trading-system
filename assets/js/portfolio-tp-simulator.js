@@ -159,16 +159,14 @@
     const assetFields = ASSETS.map(asset => {
       const status = priceStatuses[asset];
       const updatedAt = state.assetPriceUpdatedAt[asset]
-        ? new Date(state.assetPriceUpdatedAt[asset]).toLocaleTimeString()
+        ? `Updated ${new Date(state.assetPriceUpdatedAt[asset]).toLocaleTimeString('vi-VN')}`
         : 'Chưa có dữ liệu';
       return `
-      <div class="field market-price-field">
-        <label for="assetPrice${asset}"><span class="market-price-source">OKX · ${asset}-USDT</span></label>
+      <div class="market-price-item" data-market-asset="${asset}">
+        <span class="market-price-asset">${asset}</span>
         <input id="assetPrice${asset}" data-asset-price="${asset}" aria-label="${asset} market price" type="number" min="0" step="any" value="${currentPrice(asset) || ''}" readonly aria-readonly="true">
-        <div class="market-price-meta">
-          <span class="market-price-status is-${escapeHtml(status.state)}" role="status">${escapeHtml(status.message)}</span>
-          <span class="market-price-updated">${escapeHtml(updatedAt)}</span>
-        </div>
+        <span class="market-price-status is-${escapeHtml(status.state)}" role="status" aria-label="${escapeHtml(status.message)}">${escapeHtml(status.message)}</span>
+        <span class="market-price-updated">${escapeHtml(updatedAt)}</span>
       </div>`;
     }).join('');
     $('#portfolioConfigBody').innerHTML = `
@@ -189,7 +187,11 @@
           <div id="tpConfigMessage" class="tp-config-message"${tpConfigError ? '' : ' hidden'} role="alert">Tổng Close (%) của 3 TP không được vượt quá 100%.</div>
         </div>
       </div>
-      <div class="config-assets-grid">${assetFields}</div>`;
+      <div class="config-assets-section">
+        <div class="config-assets-header"><h3 class="config-assets-title">Current Market Price</h3><span class="market-price-connection is-loading" id="portfolioMarketConnection" role="status">Đang kết nối OKX…</span></div>
+        <div class="config-assets-grid">${assetFields}</div>
+        <div class="market-prices-footer"><span id="portfolioMarketUpdated">Updated —</span></div>
+      </div>`;
   }
 
   function renderPositions() {
@@ -347,8 +349,20 @@
     }
     if (updatedElement) {
       updatedElement.textContent = state.assetPriceUpdatedAt[asset]
-        ? new Date(state.assetPriceUpdatedAt[asset]).toLocaleTimeString()
+        ? `Updated ${new Date(state.assetPriceUpdatedAt[asset]).toLocaleTimeString('vi-VN')}`
         : 'Chưa có dữ liệu';
+    }
+    const connectionNode = $('#portfolioMarketConnection');
+    const updatedFooter = $('#portfolioMarketUpdated');
+    if (connectionNode) {
+      const failed = ASSETS.find(symbol => priceStatuses[symbol].state !== 'success');
+      const connectionState = failed ? priceStatuses[failed].state : 'success';
+      connectionNode.className = `market-price-connection is-${connectionState}`;
+      connectionNode.textContent = failed ? priceStatuses[failed].message : 'Đã kết nối OKX';
+    }
+    if (updatedFooter) {
+      const latest = ASSETS.map(symbol => state.assetPriceUpdatedAt[symbol]).filter(Boolean).sort().pop();
+      updatedFooter.textContent = latest ? `Updated ${new Date(latest).toLocaleTimeString('vi-VN')}` : 'Updated —';
     }
   }
 
