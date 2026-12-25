@@ -6,7 +6,7 @@ const TRADING_SETTINGS_HISTORY_KEY = 'btc-trading-system-trading-settings-histor
 const DEFAULT_BALANCE = 1000;
 const MARKET_PRICE_KEY = 'btc-trading-system-entry-market-prices-v1';
 const MARKET_PRICE_REFRESH_MS = 30_000;
-const OKX_TICKER_URL = 'https://www.okx.com/api/v5/market/ticker';
+const OKX_TICKER_BASES = ['https://openapi.okx.com', 'https://www.okx.com'];
 const ASSETS = ['BTC', 'ETH', 'XAU'];
 const OKX_INSTRUMENTS = { BTC: 'BTC-USDT-SWAP', ETH: 'ETH-USDT-SWAP', XAU: 'XAU-USDT-SWAP' };
 let selectedAsset = 'BTC';
@@ -16,9 +16,8 @@ let marketPriceStatuses = Object.fromEntries(ASSETS.map(asset => [asset, { state
 let marketPriceRequest = null;
 const $ = id => document.getElementById(id);
 let campaign = null;
-let simulationSavedAt = null;
-let accountSavedAt = {};
-let simulationHistoryCleared = true;
+let simulationHistory = [];
+let tradingSettingsUnlocked = false;
 
 function getNumber(id) {
   const value = Number($(id).value);
@@ -49,6 +48,37 @@ function setDateInput(id, value) {
   $(id).value = date ? `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}/${date.getFullYear()}` : '';
   const picker = $('datePicker' + id.replace('date', ''));
   if (picker) picker.value = date ? dateString(date) : '';
+}
+// Open the browser's native date picker from the visible calendar button.
+function openDatePicker(account) {
+  const picker = $('datePicker' + account);
+  if (!picker || picker.disabled) return;
+  try {
+    if (typeof picker.showPicker === 'function') picker.showPicker();
+    else {
+      picker.focus({ preventScroll: true });
+      picker.click();
+    }
+  } catch (error) {
+    // Some browsers reject showPicker() for visually hidden inputs; click is the fallback.
+    try { picker.focus(); picker.click(); }
+    catch (fallbackError) { console.warn('Unable to open date picker.', fallbackError || error); }
+  }
+}
+function handleDatePickerChange(account) {
+  const picker = $('datePicker' + account);
+  const date = picker ? parseDate(picker.value) : null;
+  if (!date) return;
+  const selectedDate = dateString(date);
+  setDateInput('date' + account, selectedDate);
+  // Keep the visible field and active Campaign in sync. calculate() must not
+  // restore the previous saved date after a native date-picker change.
+  if (account === 1 && campaign?.accounts?.[1]) {
+    campaign.accounts[1].date = selectedDate;
+    saveCampaign();
+  }
+  clearFieldError('date' + account);
+  calculate();
 }
 function addCalendarDays(value, days) {
   const date = parseDate(value);
@@ -120,13 +150,12 @@ function renderTradingSettingsHistory() {
   if (!tradingSettingsHistory.length) {
     const row = document.createElement('tr');
     const cell = document.createElement('td');
-    cell.colSpan = 7; cell.className = 'settings-history-empty';
+    cell.colSpan = 6; cell.className = 'settings-history-empty';
     cell.textContent = 'No trading settings history yet.'; row.appendChild(cell); body.appendChild(row); return;
   }
   tradingSettingsHistory.forEach(record => {
     const row = document.createElement('tr');
     const values = [
-      new Date(record.updatedAt).toLocaleString('vi-VN'),
       Number(record.balance).toLocaleString('en-US', { maximumFractionDigits: 2 }),
       record.asset || 'BTC', `${record.leverage}x`, record.direction || 'LONG', `${record.dcaPercent}%`, `${record.dcaDays}`
     ];
@@ -163,116 +192,232 @@ function applyTradingSettings(settings) {
   $('dcaDays').value = normalized.dcaDays;
   return true;
 }
+function setCampaignControls(locked) {
+  const disabled = Boolean(locked) && !tradingSettingsUnlocked;
+  ['balance', 'asset', 'leverage', 'direction', 'dcaPercent', 'dcaDays'].forEach(id => {
+    $(id).disabled = disabled;
+  });
+  const button = $('settingsButton');
+  button.textContent = tradingSettingsUnlocked ? 'Save Settings' : 'Edit Settings';
+  button.setAttribute('aria-pressed', tradingSettingsUnlocked ? 'true' : 'false');
+}
+function toggleTradingSettings() {
+  if (tradingSettingsUnlocked) {
+    const settings = readTradingSettings();
+    if (!settings) {
+      alert('Please check Balance, Leverage, DCA Deviation and Days Elapsed.');
+      return;
+    }
+    if (campaign) {
+      campaign.settings = {
+        ...campaign.settings,
+        ...settings,
+        currentPrice: Number(marketPrices[settings.asset]) || campaign.settings.currentPrice || 0
+      };
+      selectedAsset = settings.asset;
+      $('currentPrice').value = Number(marketPrices[selectedAsset]) || '';
+      saveCampaign();
+      fetchEntryMarketPrice(selectedAsset);
+      calculate();
+    }
+    saveTradingSettingsHistory(settings, true);
+    tradingSettingsUnlocked = false;
+  } else {
+    tradingSettingsUnlocked = true;
+  }
+  setCampaignControls(Boolean(campaign));
+}
 
+function getProjectedAccounts(snapshot) {
+  const settings = snapshot.settings;
+  const first = snapshot.account1;
+  const dca2 = getDcaPrice(first.entry, settings.direction, settings.dcaPercent);
+  const date2 = addCalendarDays(first.date, settings.dcaDays);
+  const dca3 = getDcaPrice(dca2, settings.direction, settings.dcaPercent);
+  const date3 = addCalendarDays(date2, settings.dcaDays);
+  const volume = Number(first.volume) || settings.balance * settings.leverage / 3;
+  return [
+    { account: 'A1', price: first.entry, date: first.date, volume, kind: 'Entry' },
+    { account: 'A2', price: dca2, date: date2, volume, kind: 'DCA' },
+    { account: 'A3', price: dca3, date: date3, volume, kind: 'DCA' }
+  ];
+}
+function updateSimulationMarketContext() {
+  const settings = campaign?.settings;
+  const asset = settings?.asset || selectedAsset;
+  const price = Number(marketPrices[asset] || settings?.currentPrice) || 0;
+  const context = $('simulationMarketContext');
+  if (context) context.textContent = `${asset}: ${price > 0 ? `${money(price)} USD` : '—'}`;
+}
 function renderSimulationHistory() {
   const body = $('simulationHistoryBody');
   if (!body) return;
   body.replaceChildren();
-  if (simulationHistoryCleared) {
-    const active = campaign?.settings;
-    const asset = active?.asset || selectedAsset;
-    const price = Number(active?.currentPrice || marketPrices[asset]) || 0;
-    const context = $('simulationMarketContext');
-    if (context) context.textContent = `Asset: ${asset} · Current Price: ${price > 0 ? `${money(price)} USD` : '—'}`;
-    return;
-  }
-  const historyCampaign = campaign;
-  const settings = historyCampaign?.settings;
-  const accounts = historyCampaign?.accounts || {};
-  const projected = {};
-  if (settings && accounts[1]?.entry && accounts[1]?.date) {
-    projected[2] = {
-      entry: getDcaPrice(accounts[1].entry, settings.direction, settings.dcaPercent),
-      date: addCalendarDays(accounts[1].date, settings.dcaDays)
-    };
-    const previous = accounts[2]?.entry && accounts[2]?.date ? accounts[2] : projected[2];
-    if (previous?.entry && previous?.date) {
-      projected[3] = {
-        entry: getDcaPrice(previous.entry, settings.direction, settings.dcaPercent),
-        date: addCalendarDays(previous.date, settings.dcaDays)
-      };
-    }
-  }
-  const currentPrice = settings ? Number(settings.currentPrice) : 0;
-  const activeAsset = settings?.asset || selectedAsset;
-  const context = $('simulationMarketContext');
-  if (context) context.textContent = `Asset: ${activeAsset} · Current Price: ${currentPrice > 0 ? `${money(currentPrice)} USD` : '—'}`;
-  [1, 2, 3].forEach(accountNo => {
-    const account = accounts[accountNo];
-    const dca = projected[accountNo];
+  updateSimulationMarketContext();
+  simulationHistory.forEach(record => {
     const row = document.createElement('tr');
-    if (!account?.entry || !account?.date) row.className = 'simulation-not-saved';
-    let unrealizedPnl = null;
-    if (settings && account?.entry > 0 && Number(account.volume) > 0 && currentPrice > 0) {
-      const priceChange = settings.direction === 'LONG'
-        ? (currentPrice - account.entry) / account.entry
-        : (account.entry - currentPrice) / account.entry;
-      unrealizedPnl = Number(account.volume) * priceChange;
-    }
-    const dateValue = getDateValue('date' + accountNo);
+    // History stores and displays only the original A1 inputs. A2/A3 are
+    // projections and remain calculated in Account Simulation from A1.
     const values = [
-      [`A${accountNo}`, 'Account'],
-      [activeAsset, 'Asset'],
-      [account?.entry ? money(account.entry) : '—', 'Entry Price'],
-      [Number(account?.volume) > 0 ? money(account.volume) : '—', 'Volume (USD)'],
-      [dateValue ? displayDate(dateValue) : '—', 'DCA Date'],
-      [dca?.entry != null ? money(dca.entry) : '—', 'DCA Price'],
-      [currentPrice > 0 ? money(currentPrice) : '—', 'Current Price (USD)'],
-      [unrealizedPnl != null ? `${unrealizedPnl >= 0 ? '+' : ''}${money(unrealizedPnl)}` : '—', 'Unrealized PnL (USD)'],
-      [accountSavedAt[accountNo] ? new Date(accountSavedAt[accountNo]).toLocaleString() : '—', 'Last Updated']
+      [record.settings.asset, 'Asset'],
+      [record.settings.direction, 'Direction'],
+      [money(record.account1.entry), 'DCA Price'],
+      [money(record.account1.volume), 'Volume'],
+      [displayDate(record.account1.date), 'DCA Date'],
+      [new Date(record.savedAt).toLocaleString('vi-VN'), 'Saved At']
     ];
-    values.forEach(([value, label], index) => {
+    values.forEach(([value, label]) => {
       const cell = document.createElement('td');
       cell.dataset.label = label;
       cell.textContent = value;
-      if (index === 7 && unrealizedPnl != null && unrealizedPnl !== 0) cell.classList.add(unrealizedPnl > 0 ? 'positive' : 'negative');
       row.appendChild(cell);
     });
+    const actionCell = document.createElement('td');
+    actionCell.dataset.label = 'Action';
+    const useButton = document.createElement('button');
+    useButton.type = 'button';
+    useButton.className = 'secondary simulation-use-button';
+    useButton.textContent = 'Use';
+    useButton.addEventListener('click', () => applySimulationSnapshot(record.id));
+    actionCell.appendChild(useButton);
+    row.appendChild(actionCell);
     body.appendChild(row);
   });
+  if (!simulationHistory.length) {
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+    cell.colSpan = 7;
+    cell.className = 'settings-history-empty';
+    cell.textContent = 'No simulation history yet.';
+    row.appendChild(cell);
+    body.appendChild(row);
+  }
 }
-function saveSimulationHistory(updatedAccounts = [1, 2, 3]) {
-  if (!campaign) return false;
-  const now = new Date().toISOString();
-  simulationHistoryCleared = false;
-  updatedAccounts.forEach(accountNo => {
-    if (accountNo >= 1 && accountNo <= 3) accountSavedAt[accountNo] = now;
-  });
-  simulationSavedAt = now;
+function createSimulationSnapshot() {
+  if (!campaign?.accounts?.[1]?.entry || !campaign.accounts[1].date) return null;
+  return {
+    id: (window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`),
+    savedAt: new Date().toISOString(),
+    settings: {
+      balance: campaign.settings.balance,
+      leverage: campaign.settings.leverage,
+      direction: campaign.settings.direction,
+      dcaPercent: campaign.settings.dcaPercent,
+      dcaDays: campaign.settings.dcaDays,
+      asset: campaign.settings.asset,
+      currentPrice: campaign.settings.currentPrice
+    },
+    account1: {
+      entry: Number(campaign.accounts[1].entry),
+      date: campaign.accounts[1].date,
+      volume: Number(campaign.accounts[1].volume) || getVolumePerAccount()
+    }
+  };
+}
+function saveSimulationHistory() {
+  const snapshot = createSimulationSnapshot();
+  if (!snapshot) return false;
+  const previousHistory = simulationHistory.slice();
+  // A repeated A1 DCA Price represents the same history item. In that case,
+  // refresh only its DCA Date; retain its original settings, volume and Saved At.
+  const existing = simulationHistory.find(record =>
+    record.settings?.asset === snapshot.settings.asset &&
+    record.settings?.direction === snapshot.settings.direction &&
+    Number(record.account1?.entry) === Number(snapshot.account1.entry)
+  );
+  if (existing) {
+    existing.account1.date = snapshot.account1.date;
+  } else {
+    simulationHistory = [snapshot, ...simulationHistory].slice(0, 3);
+  }
   try {
-    localStorage.setItem(SIMULATION_HISTORY_KEY, JSON.stringify({ savedAt: simulationSavedAt, accountSavedAt }));
+    localStorage.setItem(SIMULATION_HISTORY_KEY, JSON.stringify(simulationHistory));
     saveCampaign();
     renderSimulationHistory();
     return true;
   } catch (error) {
+    simulationHistory = previousHistory;
     console.error('Unable to save Simulation History:', error);
     return false;
   }
 }
+function normalizeSimulationSnapshot(record) {
+  if (!record || !record.settings || !record.account1) return null;
+  const settings = normalizeTradingSettings(record.settings);
+  const entry = Number(record.account1.entry);
+  const date = record.account1.date;
+  if (!settings || !(entry > 0) || !parseDate(date)) return null;
+  return {
+    id: String(record.id || `${record.savedAt || Date.now()}-${entry}`),
+    savedAt: record.savedAt || new Date().toISOString(),
+    settings: { ...settings, currentPrice: Number(record.settings.currentPrice) || 0 },
+    account1: { entry, date, volume: Number(record.account1.volume) || settings.balance * settings.leverage / 3 }
+  };
+}
 function loadSimulationHistory() {
   try {
-    const saved = JSON.parse(localStorage.getItem(SIMULATION_HISTORY_KEY) || 'null');
-    if (!saved) return;
-    simulationSavedAt = saved.savedAt || null;
-    simulationHistoryCleared = false;
-    accountSavedAt = saved.accountSavedAt || {};
-  } catch (error) {
-    console.error('Cannot load Simulation History:', error);
-  }
-}
-function clearSimulationHistory() {
-  simulationHistoryCleared = true;
-  simulationSavedAt = null;
-  accountSavedAt = {};
-  localStorage.removeItem(SIMULATION_HISTORY_KEY);
-  const latest = tradingSettingsHistory[0];
-  if (latest) {
-    applyTradingSettings(latest);
-    if (campaign) {
-      campaign.settings = { ...campaign.settings, ...normalizeTradingSettings(latest) };
+    const saved = JSON.parse(localStorage.getItem(SIMULATION_HISTORY_KEY) || '[]');
+    if (Array.isArray(saved)) simulationHistory = saved.map(normalizeSimulationSnapshot).filter(Boolean).slice(0, 3);
+    // Migrate the previously saved single campaign into the new snapshot format.
+    if (!simulationHistory.length && campaign?.accounts?.[1]?.entry && campaign.accounts[1].date) {
+      const migrated = createSimulationSnapshot();
+      if (migrated) simulationHistory = [migrated];
+    }
+    if (simulationHistory.length) {
+      const latest = simulationHistory[0];
+      campaign = {
+        settings: { ...latest.settings },
+        accounts: {
+          1: { ...latest.account1 },
+          2: { entry: null, date: null, volume: latest.account1.volume },
+          3: { entry: null, date: null, volume: latest.account1.volume }
+        }
+      };
+      selectedAsset = latest.settings.asset;
+      localStorage.setItem(SIMULATION_HISTORY_KEY, JSON.stringify(simulationHistory));
       saveCampaign();
     }
+  } catch (error) {
+    console.error('Cannot load Simulation History:', error);
+    simulationHistory = [];
   }
+}
+function applySimulationSnapshot(id) {
+  const snapshot = simulationHistory.find(item => item.id === id);
+  if (!snapshot) return;
+  campaign = {
+    settings: { ...snapshot.settings },
+    accounts: {
+      1: { ...snapshot.account1 },
+      2: { entry: null, date: null, volume: snapshot.account1.volume },
+      3: { entry: null, date: null, volume: snapshot.account1.volume }
+    }
+  };
+  selectedAsset = snapshot.settings.asset;
+  tradingSettingsUnlocked = false;
+  applyTradingSettings(snapshot.settings);
+  $('entry1').value = snapshot.account1.entry;
+  setDateInput('date1', snapshot.account1.date);
+  $('currentPrice').value = Number(marketPrices[selectedAsset] || snapshot.settings.currentPrice) || '';
+  campaign.settings.currentPrice = Number(marketPrices[selectedAsset] || snapshot.settings.currentPrice) || 0;
+  saveCampaign();
+  setCampaignControls(true);
+  calculate();
+  fetchEntryMarketPrice(selectedAsset);
+}
+function clearSimulationHistory() {
+  simulationHistory = [];
+  localStorage.removeItem(SIMULATION_HISTORY_KEY);
+  localStorage.removeItem(STORAGE_KEY);
+  campaign = null;
+  tradingSettingsUnlocked = false;
+  const latest = tradingSettingsHistory[0] || { balance: 1000, leverage: 3, direction: 'LONG', dcaPercent: 5, dcaDays: 3, asset: 'BTC' };
+  applyTradingSettings(latest);
+  selectedAsset = latest.asset || 'BTC';
+  $('entry1').value = '';
+  setDateInput('date1', dateString(new Date()));
+  $('currentPrice').value = Number(marketPrices[selectedAsset]) || '';
+  setCampaignControls(false);
   calculate();
   renderSimulationHistory();
 }
@@ -326,114 +471,14 @@ function clearFieldError(id) {
   const error = $(id + 'Error');
   if (error) error.textContent = '';
 }
-function setDateControlsEnabled(account, enabled) {
-  $('date' + account).disabled = !enabled;
-  $('dateButton' + account).disabled = !enabled;
-  $('datePicker' + account).disabled = !enabled;
-}
-function setAccountButtonState(account, editing) {
-  const button = $('input' + account);
-  button.textContent = editing ? 'Calculate' : 'Input';
-  button.classList.toggle('success-btn', editing);
-  button.dataset.editing = editing ? 'true' : 'false';
-}
-function setAccountConfigEnabled(account, enabled) {
-  $('volume' + account).disabled = true;
-}
-function resetAccount(account, clearEntry = true) {
-  if (!campaign) return;
-  const old = campaign.accounts[account] || {};
-  campaign.accounts[account] = { entry: clearEntry ? null : old.entry, date: null, volume: old.volume || getVolumePerAccount() };
-  if (clearEntry) $('entry' + account).value = '';
-  setDateInput('date' + account, '');
-  $('entry' + account).disabled = true;
-  setDateControlsEnabled(account, false);
-  setAccountButtonState(account, false);
-  setAccountConfigEnabled(account, false);
-  clearFieldError('entry' + account);
-  clearFieldError('date' + account);
-}
-function calculateDcaRow(account, previous) {
-  if (!previous?.entry || !previous?.date) {
-    $('trigger' + account).textContent = '-';
-    if ($('input' + account).dataset.editing !== 'true') setDateInput('date' + account, '');
-    return null;
-  }
-  const trigger = getDcaPrice(previous.entry, campaign.settings.direction, campaign.settings.dcaPercent);
-  const eligibleDate = addCalendarDays(previous.date, campaign.settings.dcaDays);
-  $('trigger' + account).textContent = money(trigger);
-  const actual = campaign.accounts[account];
-  if ($('input' + account).dataset.editing !== 'true') {
-    if (actual?.entry && actual?.date) {
-      $('entry' + account).value = actual.entry;
-      setDateInput('date' + account, actual.date);
-    } else {
-      // Show the projected DCA date in this Account's Entry Date field until an actual date is entered.
-      setDateInput('date' + account, eligibleDate);
-    }
-  }
-  return { entry: trigger, date: eligibleDate };
-}
-function syncActionStates() {
-  if (!campaign) {
-    [2, 3].forEach(n => {
-      $('input' + n).disabled = true;
-      setAccountButtonState(n, false);
-      $('entry' + n).disabled = true;
-      setDateControlsEnabled(n, false);
-      setAccountConfigEnabled(n, false);
-    });
-    return;
-  }
-  [2, 3].forEach(n => {
-    const editing = $('input' + n).dataset.editing === 'true';
-    $('entry' + n).disabled = !editing;
-    setDateControlsEnabled(n, editing);
-    setAccountConfigEnabled(n, editing);
-  });
-  $('input2').disabled = false;
-  $('input3').disabled = $('input2').dataset.editing === 'true' || !campaign.accounts[2]?.entry || !campaign.accounts[2]?.date;
-}
-let tradingSettingsUnlocked = false;
-function setCampaignControls(locked) {
-  $('balance').disabled = Boolean(locked) && !tradingSettingsUnlocked;
-  $('asset').disabled = Boolean(locked) && !tradingSettingsUnlocked;
-  $('leverage').disabled = Boolean(locked) && !tradingSettingsUnlocked;
-  $('direction').disabled = Boolean(locked) && !tradingSettingsUnlocked;
-  $('dcaPercent').disabled = Boolean(locked) && !tradingSettingsUnlocked;
-  $('dcaDays').disabled = Boolean(locked) && !tradingSettingsUnlocked;
-  $('settingsButton').textContent = tradingSettingsUnlocked ? 'Save Settings' : 'Edit Settings';
-  $('settingsButton').setAttribute('aria-pressed', tradingSettingsUnlocked ? 'true' : 'false');
-}
-function toggleTradingSettings() {
-  if (tradingSettingsUnlocked) {
-    const settings = readTradingSettings();
-    if (!settings) { alert('Please check Balance, Leverage, DCA Deviation and Days Elapsed.'); return; }
-    if (campaign) {
-      const nextAsset = settings.asset;
-      campaign.settings = { ...campaign.settings, ...settings, currentPrice: Number(marketPrices[nextAsset]) || 0 };
-      selectedAsset = nextAsset;
-      $('currentPrice').value = Number(marketPrices[nextAsset]) || '';
-      saveCampaign();
-      fetchEntryMarketPrice(nextAsset);
-      calculate();
-      if (!simulationHistoryCleared) saveSimulationHistory([]);
-    }
-    saveTradingSettingsHistory(settings, true);
-    tradingSettingsUnlocked = false;
-  } else {
-    tradingSettingsUnlocked = true;
-  }
-  setCampaignControls(Boolean(campaign));
-}
 function calculate() {
   updateVolume();
   if (!campaign) {
     setCampaignControls(false);
-    [2, 3].forEach(n => {
-      $('trigger' + n).textContent = '-';
-    });
-    syncActionStates();
+    $('trigger2').textContent = '-';
+    $('trigger3').textContent = '-';
+    $('date2').textContent = '-';
+    $('date3').textContent = '-';
     updatePnl();
     return;
   }
@@ -446,26 +491,25 @@ function calculate() {
   $('asset').value = campaign.settings.asset || selectedAsset;
   selectedAsset = campaign.settings.asset || selectedAsset;
   $('currentPrice').value = marketPrices[selectedAsset] > 0 ? marketPrices[selectedAsset] : '';
-  updateEntryMarketPriceUI(selectedAsset);
   $('entry1').value = campaign.accounts[1].entry;
-  setDateInput('date1', campaign.accounts[1].date);
-  const projected2 = calculateDcaRow(2, campaign.accounts[1]);
-  const previous3 = campaign.accounts[2]?.entry && campaign.accounts[2]?.date ? campaign.accounts[2] : projected2;
-  const projected3 = calculateDcaRow(3, previous3);
-  syncActionStates();
+  // Do not overwrite the date selected in the input; the Campaign is the source
+  // of truth only after the date-picker handler has synchronized it.
+  if (getDateValue('date1') !== campaign.accounts[1].date) {
+    setDateInput('date1', campaign.accounts[1].date);
+  }
+  const dca2 = getDcaPrice(campaign.accounts[1].entry, campaign.settings.direction, campaign.settings.dcaPercent);
+  const date2 = addCalendarDays(campaign.accounts[1].date, campaign.settings.dcaDays);
+  const dca3 = getDcaPrice(dca2, campaign.settings.direction, campaign.settings.dcaPercent);
+  const date3 = addCalendarDays(date2, campaign.settings.dcaDays);
+  $('trigger2').textContent = money(dca2);
+  $('trigger3').textContent = money(dca3);
+  $('date2').textContent = displayDate(date2);
+  $('date3').textContent = displayDate(date3);
+  $('volume1').value = money(campaign.accounts[1].volume);
+  $('volume2').value = money(campaign.accounts[1].volume);
+  $('volume3').value = money(campaign.accounts[1].volume);
+  updateSimulationMarketContext();
   updatePnl();
-}
-function openDatePicker(account) {
-  const picker = $('datePicker' + account);
-  if (!picker || $('date' + account).disabled) return;
-  picker.removeAttribute('max');
-  if (typeof picker.showPicker === 'function') picker.showPicker(); else picker.click();
-}
-function handleDatePickerChange(account) {
-  const picker = $('datePicker' + account);
-  if (!picker.value) return;
-  setDateInput('date' + account, picker.value);
-  clearFieldError('date' + account);
 }
 function startCampaign() {
   const balance = getNumber('balance'), leverage = getNumber('leverage'), entry = getNumber('entry1'), date = getDateValue('date1');
@@ -476,109 +520,27 @@ function startCampaign() {
   if (leverage <= 0) { showFieldError('leverage', 'Leverage must be greater than zero.'); valid = false; }
   if (getNumber('currentPrice') <= 0) { showFieldError('currentPrice', 'Current Price is required.'); valid = false; }
   if (entry <= 0) { showFieldError('entry1', 'Entry Price is required.'); valid = false; }
-  if (!parseDate(date)) { showFieldError('date1', 'DCA Date is required. Please choose a valid date.'); valid = false; }
+  if (!parseDate(date)) { showFieldError('date1', 'Entry Date is required. Please choose a valid date.'); valid = false; }
   if (getDcaPercent() <= 0 || getDcaPercent() >= 100) { $('dcaPercent').focus(); valid = false; }
   if (!Number.isInteger(getDcaDays()) || getDcaDays() < 0) { $('dcaDays').focus(); valid = false; }
   if (!valid) return;
-
-  const defaultVolume = balance * leverage / 3;
-  const volumes = [defaultVolume, defaultVolume, defaultVolume];
-  if (!Number.isFinite(defaultVolume) || defaultVolume <= 0) {
-    alert('Please enter a valid Balance and Leverage.');
-    return;
-  }
-  accountSavedAt = {};
+  const volume = balance * leverage / 3;
+  if (!Number.isFinite(volume) || volume <= 0) { alert('Please enter a valid Balance and Leverage.'); return; }
   campaign = {
     settings: { balance, leverage, direction: $('direction').value, dcaPercent: getDcaPercent(), dcaDays: getDcaDays(), asset: $('asset').value, currentPrice: getNumber('currentPrice') },
     accounts: {
-      1: { entry, date, volume: volumes[0] },
-      2: { entry: null, date: null, volume: volumes[1] },
-      3: { entry: null, date: null, volume: volumes[2] }
+      1: { entry, date, volume },
+      2: { entry: null, date: null, volume },
+      3: { entry: null, date: null, volume }
     }
   };
-  [2, 3].forEach(n => {
-    $('entry' + n).value = '';
-    setDateInput('date' + n, '');
-    setAccountButtonState(n, false);
-    $('entry' + n).disabled = true;
-    setDateControlsEnabled(n, false);
-    setAccountConfigEnabled(n, false);
-    clearFieldError('entry' + n);
-    clearFieldError('date' + n);
-  });
+  selectedAsset = campaign.settings.asset;
+  tradingSettingsUnlocked = false;
   saveCampaign();
   saveTradingSettingsHistory();
+  setCampaignControls(true);
   calculate();
-  saveSimulationHistory([1]);
-}
-function handleAccountAction(account) {
-  if ($('input' + account).dataset.editing === 'true') saveEntry(account);
-  else enableInput(account);
-}
-function enableInput(account) {
-  if (!campaign) return;
-  if (account > 1 && (!campaign.accounts[account - 1]?.entry || !campaign.accounts[account - 1]?.date)) return;
-  if (account === 2) resetAccount(3, true);
-
-  $('entry' + account).disabled = false;
-  setDateControlsEnabled(account, true);
-  if (campaign.accounts[account]?.entry) $('entry' + account).value = campaign.accounts[account].entry;
-  else $('entry' + account).value = '';
-  if (campaign.accounts[account]?.date) setDateInput('date' + account, campaign.accounts[account].date);
-  else {
-    // Keep the projected DCA date already displayed in the Entry Date field.
-    const projectedDate = getDateValue('date' + account);
-    setDateInput('date' + account, projectedDate);
-  }
-  setAccountButtonState(account, true);
-  setAccountConfigEnabled(account, true);
-  clearFieldError('entry' + account);
-  clearFieldError('date' + account);
-  saveCampaign();
-  calculate();
-  $('entry' + account).focus();
-}
-function validateEntryAgainstDca(account) {
-  const entry = getNumber('entry' + account);
-  const previous = campaign?.accounts?.[account - 1];
-  if (!campaign || !previous?.entry) { clearFieldError('entry' + account); return true; }
-  const trigger = getDcaPrice(previous.entry, campaign.settings.direction, campaign.settings.dcaPercent);
-  const invalid = campaign.settings.direction === 'LONG' ? entry > trigger : entry < trigger;
-  if (entry > 0 && invalid) {
-    const relation = campaign.settings.direction === 'LONG' ? 'less than or equal to' : 'greater than or equal to';
-    showFieldError('entry' + account, `Entry Price must be ${relation} DCA Price (${money(trigger)}).`);
-    return false;
-  }
-  clearFieldError('entry' + account);
-  return true;
-}
-function saveEntry(account) {
-  if (!campaign) return;
-  const entry = getNumber('entry' + account);
-  const date = getDateValue('date' + account);
-  const previous = campaign.accounts[account - 1];
-  clearFieldError('entry' + account);
-  clearFieldError('date' + account);
-  if (!previous?.entry || !previous?.date) { alert(`Please save Account ${account - 1} before Account ${account}.`); return; }
-  if (entry <= 0) { showFieldError('entry' + account, 'Entry Price is required.'); $('entry' + account).focus(); return; }
-  if (!parseDate(date)) { showFieldError('date' + account, 'DCA Date is required. Please choose a valid date.'); $('date' + account).focus(); return; }
-  if (!validateEntryAgainstDca(account)) { $('entry' + account).focus(); return; }
-
-  const eligibleDate = addCalendarDays(previous.date, campaign.settings.dcaDays);
-  if (date < eligibleDate) {
-    showFieldError('date' + account, `DCA Date must be on or after ${displayDate(eligibleDate)} (${campaign.settings.dcaDays} calendar days).`);
-    $('date' + account).focus();
-    return;
-  }
-  const volume = getVolumePerAccount();
-  if (volume <= 0) { alert('Please enter a valid Balance and Leverage.'); return; }
-  campaign.accounts[account] = { entry, date, volume };
-  setAccountButtonState(account, false);
-  setAccountConfigEnabled(account, false);
-  if (account === 2) { resetAccount(3, true); delete accountSavedAt[3]; }
-  saveCampaign();
-  calculate();
-  saveSimulationHistory([account]);
+  saveSimulationHistory();
 }
 function updatePnl() {
   renderSimulationHistory();
@@ -593,7 +555,6 @@ function updateDcaSettings() {
   saveCampaign();
   saveTradingSettingsHistory();
   calculate();
-  if (!simulationHistoryCleared) saveSimulationHistory([]);
 }
 function resetCampaign() {
   // Reset only the configurable strategy settings; preserve Balance, Current Price and Account entries.
@@ -616,7 +577,6 @@ function resetCampaign() {
   setCampaignControls(Boolean(campaign));
   saveTradingSettingsHistory();
   calculate();
-  if (!simulationHistoryCleared && campaign) saveSimulationHistory([]);
 }
 
 ['balance', 'leverage', 'direction'].forEach(id => {
@@ -638,7 +598,6 @@ function resetCampaign() {
     }
     if (['balance', 'leverage', 'direction'].includes(id)) saveTradingSettingsHistory();
     calculate();
-    if (campaign && !simulationHistoryCleared) saveSimulationHistory([]);
   });
 });
 $('asset').addEventListener('change', () => {
@@ -659,13 +618,12 @@ $('asset').addEventListener('change', () => {
   $(id).addEventListener('change', updateDcaSettings);
   $(id).addEventListener('input', () => { if (!campaign) calculate(); });
 });
-[1, 2, 3].forEach(n => $('datePicker' + n).addEventListener('change', () => handleDatePickerChange(n)));
+$('datePicker1').addEventListener('change', () => handleDatePickerChange(1));
 $('balance').addEventListener('input', () => clearFieldError('balance'));
 $('leverage').addEventListener('input', () => clearFieldError('leverage'));
 $('entry1').addEventListener('input', () => clearFieldError('entry1'));
-[2, 3].forEach(n => $('entry' + n).addEventListener('input', () => validateEntryAgainstDca(n)));
 $('clearSimulationHistoryButton').addEventListener('click', clearSimulationHistory);
-[1, 2, 3].forEach(n => $('date' + n).addEventListener('input', () => clearFieldError('date' + n)));
+$('date1').addEventListener('input', () => clearFieldError('date1'));
 
 function loadEntryMarketPriceCache() {
   try {
@@ -698,10 +656,11 @@ function updateEntryMarketPriceUI(asset) {
   const connectionNode = $('entryMarketConnection');
   const updatedFooter = $('entryMarketUpdated');
   if (connectionNode) {
-    const failed = ASSETS.find(symbol => marketPriceStatuses[symbol].state !== 'success');
-    const state = failed ? marketPriceStatuses[failed].state : 'success';
-    connectionNode.className = `market-price-connection is-${state}`;
-    connectionNode.textContent = failed ? marketPriceStatuses[failed].message : 'Đã kết nối OKX';
+    const activeStatus = marketPriceStatuses[selectedAsset];
+    connectionNode.className = `market-price-connection is-${activeStatus.state}`;
+    connectionNode.textContent = activeStatus.state === 'success'
+      ? `OKX · ${selectedAsset} đã kết nối`
+      : activeStatus.message;
   }
   if (updatedFooter) {
     const latest = ASSETS.map(symbol => marketPriceUpdatedAt[symbol]).filter(Boolean).sort().pop();
@@ -711,7 +670,7 @@ function updateEntryMarketPriceUI(asset) {
   $('currentPrice').value = Number(marketPrices[asset]) > 0 ? String(marketPrices[asset]) : '';
   const context = $('simulationMarketContext');
   if (context && (!campaign || campaign.settings.asset === asset)) {
-    context.textContent = `Asset: ${asset} · Current Price: ${Number(marketPrices[asset]) > 0 ? `${money(marketPrices[asset])} USD` : '—'}`;
+    context.textContent = `${asset}: ${Number(marketPrices[asset]) > 0 ? `${money(marketPrices[asset])} USD` : '—'}`;
   }
   if (campaign && campaign.settings.asset === asset && Number(marketPrices[asset]) > 0) {
     campaign.settings.currentPrice = Number(marketPrices[asset]);
@@ -722,34 +681,51 @@ function updateEntryMarketPriceUI(asset) {
 async function fetchEntryMarketPrice(asset) {
   if (!ASSETS.includes(asset)) return;
   const instrument = OKX_INSTRUMENTS[asset];
-  const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 12000);
-  try {
-    const response = await fetch(`${OKX_TICKER_URL}?instId=${encodeURIComponent(instrument)}`, {
-      method: 'GET', cache: 'no-store', signal: controller.signal
-    });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const payload = await response.json();
-    if (payload.code !== '0' || !Array.isArray(payload.data)) throw new Error(payload.msg || `OKX error ${payload.code || 'unknown'}`);
-    const ticker = payload.data.find(item => item.instId === instrument);
-    const price = Number(ticker?.last);
-    if (!ticker || !Number.isFinite(price) || price <= 0) throw new Error('Không có giá hợp lệ từ OKX.');
-    marketPrices[asset] = price;
-    marketPriceUpdatedAt[asset] = ticker.ts ? new Date(Number(ticker.ts)).toISOString() : new Date().toISOString();
-    marketPriceStatuses[asset] = { state: 'success', message: 'Đã kết nối OKX' };
-    saveEntryMarketPriceCache();
-  } catch (error) {
-    const reason = error.name === 'AbortError' ? 'OKX phản hồi quá thời gian.' : error.message;
-    marketPriceStatuses[asset] = {
-      state: 'error',
-      message: marketPrices[asset] > 0 ? `Lỗi cập nhật · giữ giá gần nhất (${reason})` : `Không lấy được giá · ${reason}`
-    };
-    console.warn(`Unable to fetch ${asset} price from OKX.`, error);
-  } finally {
-    window.clearTimeout(timeout);
-    updateEntryMarketPriceUI(asset);
+  let lastError = null;
+
+  for (const baseUrl of OKX_TICKER_BASES) {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 12000);
+    try {
+      const url = `${baseUrl}/api/v5/market/ticker?instId=${encodeURIComponent(instrument)}`;
+      const response = await fetch(url, {
+        method: 'GET',
+        mode: 'cors',
+        cache: 'no-store',
+        headers: { Accept: 'application/json' },
+        signal: controller.signal
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status} (${new URL(baseUrl).host})`);
+      const payload = await response.json();
+      if (payload.code !== '0' || !Array.isArray(payload.data)) {
+        throw new Error(payload.msg || `OKX error ${payload.code || 'unknown'}`);
+      }
+      const ticker = payload.data.find(item => item.instId === instrument);
+      const price = Number(ticker?.last);
+      if (!ticker || !Number.isFinite(price) || price <= 0) throw new Error(`Không có giá hợp lệ cho ${instrument}.`);
+
+      marketPrices[asset] = price;
+      marketPriceUpdatedAt[asset] = ticker.ts ? new Date(Number(ticker.ts)).toISOString() : new Date().toISOString();
+      marketPriceStatuses[asset] = { state: 'success', message: 'Đã kết nối OKX' };
+      saveEntryMarketPriceCache();
+      lastError = null;
+      break;
+    } catch (error) {
+      lastError = error;
+      const reason = error.name === 'AbortError' ? 'OKX phản hồi quá thời gian.' : error.message;
+      marketPriceStatuses[asset] = {
+        state: 'error',
+        message: marketPrices[asset] > 0 ? `Lỗi cập nhật · giữ giá gần nhất (${reason})` : `Không lấy được giá · ${reason}`
+      };
+    } finally {
+      window.clearTimeout(timeout);
+    }
   }
+
+  if (lastError) console.warn(`Unable to fetch ${asset} price from OKX.`, lastError);
+  updateEntryMarketPriceUI(asset);
 }
+
 async function refreshEntryMarketPrice() {
   if (marketPriceRequest) return marketPriceRequest;
   marketPriceRequest = Promise.all(ASSETS.map(asset => fetchEntryMarketPrice(asset)))
@@ -761,16 +737,9 @@ async function refreshEntryMarketPrice() {
 loadEntryMarketPriceCache();
 loadCampaign();
 if (campaign) {
-  // The active simulation remains aligned with the latest saved Trading Setting.
-  if (tradingSettingsHistory.length) {
-    const latest = normalizeTradingSettings(tradingSettingsHistory[0]);
-    if (latest) campaign.settings = { ...campaign.settings, ...latest };
-  } else {
-    applyTradingSettings(campaign.settings);
-    saveTradingSettingsHistory();
-  }
+  if (!tradingSettingsHistory.length) saveTradingSettingsHistory(campaign.settings);
   applyTradingSettings(campaign.settings);
-  campaign.settings.currentPrice = Number(marketPrices[campaign.settings.asset]) || 0;
+  campaign.settings.currentPrice = Number(marketPrices[campaign.settings.asset]) || campaign.settings.currentPrice || 0;
   updateVolume();
   tradingSettingsUnlocked = false;
   saveCampaign();

@@ -3,9 +3,8 @@
   const STORAGE_KEY = 'portfolioTpSimulator_v1';
   const ASSETS = ['BTC', 'ETH', 'XAU'];
   const DEFAULT_TPS = [
-    { id: 'tp-1', deviation: 5, closePercent: 50 },
-    { id: 'tp-2', deviation: 10, closePercent: 30 },
-    { id: 'tp-3', deviation: 15, closePercent: 20 }
+    { id: 'tp-1', deviation: 5, closePercent: 60 },
+    { id: 'tp-2', deviation: 10, closePercent: 40 }
   ];
   const MAX_ENTRIES = 5;
   const PRICE_REFRESH_MS = 30_000;
@@ -48,9 +47,10 @@
           || saved.positions?.find(position => Array.isArray(position.tpLevels) && position.tpLevels.length)?.tpLevels;
       }
       if (Array.isArray(oldConfigs) && oldConfigs.length) {
+        // Retain the first two TP deviations; remove third TP and standardize allocations.
         state.tpConfigs = DEFAULT_TPS.map((fallback, index) => {
           const old = oldConfigs[index] || fallback;
-          return { id: fallback.id, deviation: number(old.deviation) || fallback.deviation, closePercent: old.closePercent === undefined ? fallback.closePercent : number(old.closePercent) };
+          return { id: fallback.id, deviation: number(old.deviation) || fallback.deviation, closePercent: fallback.closePercent };
         });
       }
       state.positions = (Array.isArray(saved.positions) ? saved.positions : []).map(position => {
@@ -64,9 +64,10 @@
           entryPrice: number(position.entryPrice),
           initialVolume: number(position.initialVolume),
           tpLevels: state.tpConfigs.map((config, index) => ({ id: config.id, status: oldLevels[index]?.status === 'FILLED' ? 'FILLED' : 'PENDING' })),
-          filledRecords: oldRecords.map(record => {
+          filledRecords: oldRecords.flatMap(record => {
             const oldIndex = oldLevels.findIndex(level => level.id === record.tpId);
-            return { ...record, tpId: state.tpConfigs[oldIndex >= 0 ? oldIndex : 0].id };
+            if (oldIndex >= state.tpConfigs.length) return [];
+            return [{ ...record, tpId: state.tpConfigs[oldIndex >= 0 ? oldIndex : 0].id }];
           })
         };
       });
@@ -178,13 +179,13 @@
       <div class="config-tp-grid">
         <div class="config-tp-matrix">
           <table class="config-tp-table">
-            <thead><tr><th>TP</th><th>TP1</th><th>TP2</th><th>TP3</th></tr></thead>
+            <thead><tr><th>TP</th><th>TP1</th><th>TP2</th></tr></thead>
             <tbody>
               <tr><th>Deviation (%)</th>${tpCells('deviation')}</tr>
               <tr><th>Close (%)</th>${tpCells('closePercent')}</tr>
             </tbody>
           </table>
-          <div id="tpConfigMessage" class="tp-config-message"${tpConfigError ? '' : ' hidden'} role="alert">Tổng Close (%) của 3 TP không được vượt quá 100%.</div>
+          <div id="tpConfigMessage" class="tp-config-message"${tpConfigError ? '' : ' hidden'} role="alert">Tổng Close (%) của 2 TP không được vượt quá 100%.</div>
         </div>
       </div>
       <div class="config-assets-section">
@@ -208,11 +209,12 @@
           <button class="secondary compact-action" type="button" data-delete-position="${escapeHtml(position.id)}" aria-label="Delete Position ${position.slot + 1}">Delete</button>
         </div>
         <table class="position-entry-table">
-          <thead><tr><th>Asset</th><th>Direction</th><th>Volume (USD)</th><th>Entry Price (USD)</th></tr></thead>
+          <thead><tr><th>Asset</th><th>Direction</th><th>Volume</th><th>Entry Price</th><th>PnL</th></tr></thead>
           <tbody><tr>
             <td>${escapeHtml(position.asset)}</td><td>${position.direction}</td>
             <td><input class="position-edit-input" data-position-field="initialVolume" data-position-id="${escapeHtml(position.id)}" aria-label="Position ${position.slot + 1} Volume" type="number" min="0.01" step="any" value="${position.initialVolume}"></td>
             <td><input class="position-edit-input" data-position-field="entryPrice" data-position-id="${escapeHtml(position.id)}" aria-label="Position ${position.slot + 1} Entry Price" type="number" min="0.00000001" step="any" value="${position.entryPrice}"></td>
+            <td class="position-current-pnl ${unrealized(position) === null ? '' : unrealized(position) >= 0 ? 'positive' : 'negative'}">${unrealized(position) === null ? '—' : `${money(unrealized(position))}`}</td>
           </tr></tbody>
         </table>
         <table class="position-tp-table">
@@ -261,7 +263,7 @@
 
   function validTpConfig() {
     const total = state.tpConfigs.reduce((sum, config) => sum + number(config.closePercent), 0);
-    return state.tpConfigs.length === 3 && state.tpConfigs.every(config => config.deviation > 0 && config.closePercent >= 0 && config.closePercent <= 100) && total <= 100 + 1e-8;
+    return state.tpConfigs.length === 2 && state.tpConfigs.every(config => config.deviation > 0 && config.closePercent >= 0 && config.closePercent <= 100) && total <= 100 + 1e-8;
   }
 
   function addPosition(event) {
@@ -272,7 +274,7 @@
     const initialVolume = number($('#entryVolume').value);
     if (state.positions.length >= MAX_ENTRIES) return showFeedback('Portfolio đã đạt giới hạn 5 Entries.', 'warning');
     if (entryPrice <= 0 || initialVolume <= 0) return showFeedback('Entry Price và Volume phải lớn hơn 0.', 'warning');
-    if (!validTpConfig()) return showFeedback('TP Configuration không hợp lệ: tổng Close (%) không được vượt quá 100%.', 'warning');
+    if (!validTpConfig()) return showFeedback('TP Configuration không hợp lệ: tổng Close (%) của TP1 và TP2 không được vượt quá 100%.', 'warning');
     if (totalEntryVolume() + initialVolume > maxNotional() + 1e-8) return showFeedback(`Không thể thêm Entry: tổng Volume vượt Max Volume ${money(maxNotional())} USD.`, 'warning');
     const occupiedSlots = new Set(state.positions.map(position => position.slot));
     let slot = 0;
@@ -298,7 +300,7 @@
     if (!validTpConfig()) {
       config[field] = previous;
       tpConfigError = true;
-      showFeedback('Tổng Close (%) của 3 TP không được vượt quá 100%.', 'warning');
+      showFeedback('Tổng Close (%) của 2 TP không được vượt quá 100%.', 'warning');
     } else {
       tpConfigError = false;
     }
@@ -432,13 +434,6 @@
   $('#positionsBody').addEventListener('click', event => {
     const target = event.target;
     if (target.matches('[data-delete-position]')) deletePosition(target.dataset.deletePosition);
-  });
-  $('#resetSimulation').addEventListener('click', () => {
-    state.positions.forEach(position => {
-      position.filledRecords = [];
-      position.tpLevels.forEach(level => { level.status = 'PENDING'; });
-    });
-    persist(); renderAll(); showFeedback('TP Simulation đã được reset.');
   });
   $('#resetPortfolio').addEventListener('click', () => {
     const assetPrices = { ...state.assetPrices };

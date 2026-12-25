@@ -811,3 +811,156 @@
 .page-entry-management .market-price-asset { color:#64748b; font-size:14px; font-weight:500; letter-spacing:0; }
 .page-entry-management .market-price-connection { font-weight:400; }
 @media (max-width:600px) { .page-entry-management .market-prices-panel h3 { font-size:14px; } .page-entry-management .market-price-asset { font-size:11px; font-weight:500; } }
+
+/* v35: streamlined A1-driven Account Simulation and snapshot history. */
+.page-entry-management .account-simulation-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-width: 0;
+}
+.page-entry-management .account-simulation-actions .simulation-market-context {
+  margin: 0;
+  white-space: nowrap;
+}
+.page-entry-management .account-simulation-actions button { white-space: nowrap; }
+.page-entry-management .account-table {
+  min-width: 720px;
+  table-layout: fixed;
+}
+.page-entry-management .account-table th:nth-child(1),
+.page-entry-management .account-table td:nth-child(1) { width: 12%; }
+.page-entry-management .account-table th:nth-child(2),
+.page-entry-management .account-table td:nth-child(2) { width: 32%; }
+.page-entry-management .account-table th:nth-child(3),
+.page-entry-management .account-table td:nth-child(3) { width: 20%; }
+.page-entry-management .account-table th:nth-child(4),
+.page-entry-management .account-table td:nth-child(4) { width: 36%; }
+.page-entry-management .account-table td:nth-child(2) input,
+.page-entry-management .account-table td:nth-child(3) input { width: 100%; box-sizing: border-box; }
+.page-entry-management .simulation-history-table { min-width: 920px; }
+.page-entry-management .simulation-history-table td:nth-child(3),
+.page-entry-management .simulation-history-table td:nth-child(5) { white-space: normal; min-width: 190px; }
+.page-entry-management .simulation-use-button { min-width: 54px; padding: 5px 10px; }
+
+@media (max-width: 600px) {
+  .page-entry-management .account-simulation-heading { align-items: center; }
+  .page-entry-management .account-simulation-actions { gap: 6px; }
+  .page-entry-management .account-simulation-actions .simulation-market-context { font-size: 9px !important; }
+  .page-entry-management .account-simulation-actions button { min-height: 28px; padding: 4px 7px; font-size: 9px !important; }
+  .page-entry-management .account-table { min-width: 0; width: 100%; }
+  .page-entry-management .account-table tbody { display: grid; gap: 7px; }
+  .page-entry-management .account-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px 9px;
+    padding: 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    background: #fff;
+  }
+  .page-entry-management .account-table td {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+  }
+  .page-entry-management .account-table td::before { font-size: 9px; }
+  .page-entry-management .account-table td:nth-child(1) {
+    grid-column: 1 / -1;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .page-entry-management .account-table td:nth-child(1)::before { content: none; }
+  .page-entry-management .account-table td:nth-child(2) { grid-column: 1; }
+  .page-entry-management .account-table td:nth-child(3) { grid-column: 2; }
+  .page-entry-management .account-table td:nth-child(4) { grid-column: 1 / -1; }
+  .page-entry-management .account-table td:nth-child(2) input,
+  .page-entry-management .account-table td:nth-child(3) input { width: 100%; min-width: 0; }
+  .page-entry-management .simulation-history-table tbody td:nth-child(1),
+  .page-entry-management .simulation-history-table tbody td:nth-child(2),
+  .page-entry-management .simulation-history-table tbody td:nth-child(4),
+  .page-entry-management .simulation-history-table tbody td:nth-child(6) { grid-column: 1; }
+  .page-entry-management .simulation-history-table tbody td:nth-child(3),
+  .page-entry-management .simulation-history-table tbody td:nth-child(5),
+  .page-entry-management .simulation-history-table tbody td:nth-child(7) { grid-column: 2; }
+  .page-entry-management .simulation-history-table tbody td:nth-child(1) {
+    grid-column: 1 / -1;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .page-entry-management .simulation-history-table tbody td:nth-child(1)::before { content: none; }
+  .page-entry-management .simulation-history-table tbody td:nth-child(7) { align-items: flex-start; }
+}
+
+/* Desktop polish: keep A1 entry controls compact and centered in their cells. */
+@media (min-width: 601px) {
+  .page-entry-management .account-table td:nth-child(2),
+  .page-entry-management .account-table td:nth-child(4) {
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .page-entry-management .account-table td:nth-child(2) > input {
+    display: block;
+    width: min(100%, 190px) !important;
+    min-width: 0;
+    margin: 0 auto;
+    text-align: center;
+    box-sizing: border-box;
+  }
+
+  .page-entry-management .account-table td:nth-child(4) .date-control {
+    width: min(100%, 220px);
+    margin: 0 auto;
+    justify-content: center;
+  }
+
+  .page-entry-management .account-table td:nth-child(4) .date-control > input[type="text"] {
+    min-width: 0;
+    text-align: center;
+  }
+
+  .page-entry-management .account-table td:nth-child(3) input[readonly] {
+    background: #f8fafc;
+    color: #334155;
+    cursor: default;
+    opacity: 1;
+  }
+}
+
+
+/* v6.1: align DCA Price and DCA Date for A1, A2 and A3 on desktop. */
+@media (min-width: 601px) {
+  .page-entry-management .account-table th:nth-child(2),
+  .page-entry-management .account-table th:nth-child(4),
+  .page-entry-management .account-table td:nth-child(2),
+  .page-entry-management .account-table td:nth-child(4) {
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .page-entry-management .account-table td:nth-child(2) > input {
+    display: block;
+    width: min(100%, 190px) !important;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .page-entry-management .account-table td:nth-child(4) .date-control {
+    display: flex;
+    width: min(100%, 220px);
+    margin: 0 auto;
+    justify-content: center;
+  }
+
+  .page-entry-management .account-table td:nth-child(4) .date-control > input[type="text"] {
+    min-width: 0;
+    text-align: center;
+  }
+}

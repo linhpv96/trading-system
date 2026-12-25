@@ -261,3 +261,18 @@ BTC-Trading-System/
 - Applied the same 600px mobile breakpoint as Tab 02, preventing desktop-sized 14px text at widths from 561px to 600px.
 - Standardized mobile input font size to 12px, height to 32px, and padding to 5px 6px.
 - Left Tab 02 unchanged.
+
+
+## v2-complete – Account Status refinements
+- Removed Reset TP Simulation and its handler. It cleared TP fill simulation records and re-rendered the page; it was not required for normal account management.
+- Position History and Position Management headers now use Volume and Entry Price without the `(USD)` suffix.
+- TP configuration now contains TP1 and TP2 only, with default close allocations of 60% and 40%. TP3 is removed from the position TP tables.
+- Added a position-level PnL column immediately after Entry Price, showing current unrealized PnL for that position using its remaining quantity and current market price.
+- Legacy TP3 configuration and TP3 fill records are excluded during LocalStorage migration; first two deviations are retained and allocations standardized to 60% / 40%.
+
+## Entry Management v5 — Reliability Fixes
+- Khôi phục `tradingSettingsUnlocked`, `setCampaignControls()` và `toggleTradingSettings()` bị thiếu trong bản v4; tránh lỗi JavaScript làm dừng quá trình khởi tạo trước khi gọi OKX.
+- Khôi phục `openDatePicker()` và `handleDatePickerChange()` để nút lịch mở native date picker và cập nhật ngày vào trường A1.
+- Dùng production REST host chính thức `openapi.okx.com` trước, tự fallback sang `www.okx.com` nếu host đầu tiên không phản hồi.
+- Trạng thái kết nối OKX tổng thể bám theo tài sản đang chọn; lỗi của tài sản khác không còn làm trạng thái của tài sản đang chọn bị báo sai.
+- Đổi nhãn cột `ENTRY / DCA PRICE` thành `DCA PRICE`, `ENTRY / DCA DATE` thành `DCA DATE` trong Account Simulation và Simulation History.

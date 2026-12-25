@@ -75,11 +75,11 @@
   </section>
   <section class="trading-settings-history" aria-labelledby="trading-settings-history-title">
     <div class="subsection-heading">
-      <div><h3 id="trading-settings-history-title">Trading Setting History</h3></div>
+      <div><h3 id="trading-settings-history-title">Setting History</h3></div>
     </div>
     <div class="table-wrapper settings-history-wrapper">
       <table class="settings-history-table">
-        <thead><tr><th>UPDATED AT</th><th>BALANCE (USD)</th><th>TRADING ASSET</th><th>LEVERAGE</th><th>TRADING DIRECTION</th><th>DCA DEVIATION (%)</th><th>DAYS ELAPSED</th></tr></thead>
+        <thead><tr><th>BALANCE (USD)</th><th>TRADING ASSET</th><th>LEVERAGE</th><th>TRADING DIRECTION</th><th>DCA DEVIATION (%)</th><th>DAYS ELAPSED</th></tr></thead>
         <tbody id="tradingSettingsHistoryBody"></tbody>
       </table>
     </div>
@@ -88,39 +88,32 @@
 <section class="section account-simulation-section">
   <div class="subsection-heading account-simulation-heading">
     <h3>Account Simulation</h3>
-    <p id="simulationMarketContext" class="simulation-market-context">Asset: BTC · Current Price: —</p>
+    <div class="account-simulation-actions"><p id="simulationMarketContext" class="simulation-market-context">BTC: —</p><button type="button" id="calculateButton" class="success-btn" onclick="startCampaign()">Calculate</button></div>
   </div>
   <div class="table-wrapper account-management-wrapper">
     <table class="account-table">
       <thead><tr>
-        <th>ACTION</th><th>ACCOUNT</th><th>ENTRY PRICE</th><th>VOLUME (USD)</th><th>DCA DATE</th><th>DCA PRICE</th>
+        <th>ACCOUNT</th><th>DCA PRICE</th><th>VOLUME</th><th>DCA DATE</th>
       </tr></thead>
       <tbody>
         <tr>
-          <td data-label="Action"><button type="button" id="calculateButton" class="success-btn" onclick="startCampaign()">Calculate</button></td>
           <td data-label="Account" class="account-name">A1</td>
-          <td data-label="Entry Price"><input type="number" id="entry1" min="0" step="any" aria-describedby="entry1Error"><div class="field-error" id="entry1Error"></div></td>
-          <td data-label="Volume (USD)"><input type="number" id="volume1" min="0" step="100" readonly aria-label="Account 1 Volume (USD)"></td>
-          <td data-label="DCA Date"><div class="date-control"><input type="text" id="date1" placeholder="DD/MM/YYYY" readonly aria-label="Account 1 DCA Date"><button type="button" class="calendar-btn" id="dateButton1" onclick="openDatePicker(1)" aria-label="Choose Account 1 DCA Date">▦</button><input type="date" id="datePicker1" class="native-date-picker" tabindex="-1" aria-hidden="true"></div><div class="field-error" id="date1Error"></div></td>
-          <td data-label="DCA Price">-</td>
+          <td data-label="DCA Price"><input type="number" id="entry1" min="0" step="500" aria-describedby="entry1Error"><div class="field-error" id="entry1Error"></div></td>
+          <td data-label="Volume"><input type="number" id="volume1" min="0" step="100" readonly aria-label="Account 1 Volume"></td>
+          <td data-label="DCA Date"><div class="date-control"><input type="text" id="date1" placeholder="DD/MM/YYYY" readonly aria-label="Account 1 Entry Date"><button type="button" class="calendar-btn" id="dateButton1" onclick="openDatePicker(1)" aria-label="Choose Account 1 Entry Date">▦</button><input type="date" id="datePicker1" class="native-date-picker" tabindex="-1" aria-hidden="true"></div><div class="field-error" id="date1Error"></div></td>
         </tr>
         <tr>
-          <td data-label="Action"><button type="button" id="input2" onclick="handleAccountAction(2)">Input</button></td>
           <td data-label="Account" class="account-name">A2</td>
-          <td data-label="Entry Price"><input type="number" id="entry2" disabled min="0" step="any" aria-describedby="entry2Error"><div class="field-error" id="entry2Error"></div></td>
-          <td data-label="Volume (USD)"><input type="number" id="volume2" min="0" step="100" readonly disabled aria-label="Account 2 Volume (USD)"></td>
-          <td data-label="DCA Date"><div class="date-control"><input type="text" id="date2" placeholder="DD/MM/YYYY" readonly aria-label="Account 2 DCA Date"><button type="button" class="calendar-btn" id="dateButton2" onclick="openDatePicker(2)" aria-label="Choose Account 2 DCA Date" disabled>▦</button><input type="date" id="datePicker2" class="native-date-picker" tabindex="-1" aria-hidden="true" disabled></div><div class="field-error" id="date2Error"></div></td>
           <td data-label="DCA Price" id="trigger2">-</td>
+          <td data-label="Volume"><input type="number" id="volume2" min="0" step="100" readonly aria-label="Account 2 Volume"></td>
+          <td data-label="DCA Date" id="date2">-</td>
         </tr>
         <tr>
-          <td data-label="Action"><button type="button" id="input3" onclick="handleAccountAction(3)" disabled>Input</button></td>
           <td data-label="Account" class="account-name">A3</td>
-          <td data-label="Entry Price"><input type="number" id="entry3" disabled min="0" step="any" aria-describedby="entry3Error"><div class="field-error" id="entry3Error"></div></td>
-          <td data-label="Volume (USD)"><input type="number" id="volume3" min="0" step="100" readonly disabled aria-label="Account 3 Volume (USD)"></td>
-          <td data-label="DCA Date"><div class="date-control"><input type="text" id="date3" placeholder="DD/MM/YYYY" readonly aria-label="Account 3 DCA Date"><button type="button" class="calendar-btn" id="dateButton3" onclick="openDatePicker(3)" aria-label="Choose Account 3 DCA Date" disabled>▦</button><input type="date" id="datePicker3" class="native-date-picker" tabindex="-1" aria-hidden="true" disabled></div><div class="field-error" id="date3Error"></div></td>
           <td data-label="DCA Price" id="trigger3">-</td>
+          <td data-label="Volume"><input type="number" id="volume3" min="0" step="100" readonly aria-label="Account 3 Volume"></td>
+          <td data-label="DCA Date" id="date3">-</td>
         </tr>
-
       </tbody>
     </table>
   </div>
@@ -136,7 +129,7 @@
   </div>
   <div class="table-wrapper simulation-history-wrapper">
     <table class="simulation-history-table">
-      <thead><tr><th>ACCOUNT</th><th>ASSET</th><th>ENTRY PRICE</th><th>VOLUME (USD)</th><th>DCA DATE</th><th>DCA PRICE</th><th>CURRENT PRICE (USD)</th><th>UNREALIZED PNL (USD)</th><th>LAST UPDATED</th></tr></thead>
+      <thead><tr><th>ASSET</th><th>DIRECTION</th><th>DCA PRICE</th><th>VOLUME</th><th>DCA DATE</th><th>SAVED AT</th><th>ACTION</th></tr></thead>
       <tbody id="simulationHistoryBody"></tbody>
     </table>
   </div>
