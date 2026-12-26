@@ -184,9 +184,9 @@
     }).join('');
     $('#portfolioConfigBody').innerHTML = `
       <div class="config-top-grid">
-        <div class="field"><label for="initialBalance">Initial Balance (USD)</label><input id="initialBalance" type="number" min="0" step="any" value="${state.settings.initialBalance}"></div>
-        <div class="field"><label for="leverage">Leverage (x)</label><input id="leverage" type="number" min="1" step="1" value="${state.settings.leverage}"></div>
-        <div class="field"><label>Max Volume (USD)</label><output id="maxPositionVolume" class="config-output">${money(maxNotional())}</output></div>
+        <div class="field"><label for="initialBalance">Balance</label><input id="initialBalance" type="number" min="0" step="any" value="${state.settings.initialBalance}"></div>
+        <div class="field"><label for="leverage">Leverage</label><input id="leverage" type="number" min="1" step="1" value="${state.settings.leverage}"></div>
+        <div class="field"><label>Max Volume</label><output id="maxPositionVolume" class="config-output">${money(maxNotional())}</output></div>
       </div>
       <div class="config-tp-grid">
         <div class="config-tp-matrix">
@@ -224,8 +224,8 @@
           <thead><tr><th>Asset</th><th>Direction</th><th>Volume</th><th>Entry Price</th><th>PnL</th></tr></thead>
           <tbody><tr>
             <td>${escapeHtml(position.asset)}</td><td>${position.direction}</td>
-            <td><input class="position-edit-input" data-position-field="initialVolume" data-position-id="${escapeHtml(position.id)}" aria-label="Position ${position.slot + 1} Volume" type="number" min="0.01" step="any" value="${position.initialVolume}"></td>
-            <td><input class="position-edit-input" data-position-field="entryPrice" data-position-id="${escapeHtml(position.id)}" aria-label="Position ${position.slot + 1} Entry Price" type="number" min="0.00000001" step="any" value="${position.entryPrice}"></td>
+            <td><input class="position-edit-input" data-position-field="initialVolume" data-position-id="${escapeHtml(position.id)}" aria-label="Position ${position.slot + 1} Volume" type="number" min="0" step="500" value="${position.initialVolume}"></td>
+            <td><input class="position-edit-input" data-position-field="entryPrice" data-position-id="${escapeHtml(position.id)}" aria-label="Position ${position.slot + 1} Entry Price" type="number" min="0" step="500" value="${position.entryPrice}"></td>
             <td class="position-current-pnl ${unrealized(position) === null ? '' : unrealized(position) >= 0 ? 'positive' : 'negative'}">${unrealized(position) === null ? '—' : `${money(unrealized(position))}`}</td>
           </tr></tbody>
         </table>
@@ -234,7 +234,7 @@
           <tbody>${tpRows}</tbody>
         </table>
       </article>`;
-    }).join('') : '<div class="empty-state">Chưa có Entry. Hãy thêm tối đa 5 Entries cho Portfolio.</div>';
+    }).join('') : '<div class="empty-state">No entries yet. Add up to 5 entries to the portfolio.</div>';
   }
 
 

@@ -29,13 +29,13 @@
   </div>
   <div class="grid">
     <div class="field">
-      <label for="balance">Balance (USD)</label>
-      <input type="number" id="balance" value="1000" min="0" step="500" aria-describedby="balanceError">
+      <label for="balance">Balance</label>
+      <input type="number" id="balance" value="2000" min="0" step="500" aria-describedby="balanceError" disabled>
       <div class="field-error" id="balanceError"></div>
     </div>
     <div class="field">
       <label for="asset">Trading Asset</label>
-      <select id="asset" aria-label="Trading Asset">
+      <select id="asset" aria-label="Trading Asset" disabled>
         <option value="BTC">BTC</option>
         <option value="ETH">ETH</option>
         <option value="XAU">XAU</option>
@@ -47,7 +47,7 @@
       <div class="field-error" id="leverageError"></div>
     </div>
     <div class="field trading-direction-field">
-      <label for="direction">Trading Direction</label>
+      <label for="direction">Direction</label>
       <select id="direction" disabled><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select>
     </div>
     <div class="field">
@@ -73,17 +73,7 @@
     <input type="hidden" id="currentPrice" value="">
     <div class="field-error" id="currentPriceError"></div>
   </section>
-  <section class="trading-settings-history" aria-labelledby="trading-settings-history-title">
-    <div class="subsection-heading">
-      <div><h3 id="trading-settings-history-title">Setting History</h3></div>
-    </div>
-    <div class="table-wrapper settings-history-wrapper">
-      <table class="settings-history-table">
-        <thead><tr><th>BALANCE (USD)</th><th>TRADING ASSET</th><th>LEVERAGE</th><th>TRADING DIRECTION</th><th>DCA DEVIATION (%)</th><th>DAYS ELAPSED</th></tr></thead>
-        <tbody id="tradingSettingsHistoryBody"></tbody>
-      </table>
-    </div>
-  </section>
+
 </section>
 <section class="section account-simulation-section">
   <div class="subsection-heading account-simulation-heading">

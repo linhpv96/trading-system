@@ -32,8 +32,8 @@
 <form id="positionForm" class="position-form">
 <div class="field"><label for="positionAsset">Asset</label><select id="positionAsset"><option>BTC</option><option>ETH</option><option>XAU</option></select></div>
 <div class="field"><label for="positionDirection">Direction</label><select id="positionDirection"><option>LONG</option><option>SHORT</option></select></div>
-<div class="field"><label for="entryVolume">Volume (USD)</label><input id="entryVolume" type="number" min="0.01" step="any" required></div>
-<div class="field"><label for="entryPrice">Entry Price</label><input id="entryPrice" type="number" min="0.00000001" step="any" required></div>
+<div class="field"><label for="entryVolume">Volume</label><input id="entryVolume" type="number" min="0" step="500" value="0" required></div>
+<div class="field"><label for="entryPrice">Entry Price</label><input id="entryPrice" type="number" min="0" step="500" value="0" required></div>
 <button type="submit" id="addPosition">Add Entry</button>
 </form>
 <div id="positionFeedback" class="status" hidden aria-live="polite"></div>

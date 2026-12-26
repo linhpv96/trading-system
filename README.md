@@ -1,3 +1,8 @@
+## Release v10.3
+- Entry Management Balance is fixed (disabled) and defaults to 2,000.
+- Removed the Setting History section, its LocalStorage read/write logic, and its related styles.
+- Account Status Position Management uses a 500-step increment anchored at the minimum values: Volume starts at 0.01 (next step 500.01), and Entry Price starts at 0.00000001 (next step 500.00000001). The existing active Account Status form and dynamically rendered position editors already use these constraints; no calculation logic was changed.
+
 ## Release v9.1 – Account Status & Mobile Simulation History
 
 ## Release v10.1
@@ -308,3 +313,22 @@ BTC-Trading-System/
 - Dùng production REST host chính thức `openapi.okx.com` trước, tự fallback sang `www.okx.com` nếu host đầu tiên không phản hồi.
 - Trạng thái kết nối OKX tổng thể bám theo tài sản đang chọn; lỗi của tài sản khác không còn làm trạng thái của tài sản đang chọn bị báo sai.
 - Đổi nhãn cột `ENTRY / DCA PRICE` thành `DCA PRICE`, `ENTRY / DCA DATE` thành `DCA DATE` trong Account Simulation và Simulation History.
+
+
+## Release v10.2 – Entry Management & Account Status UI
+
+- Entry Management: Balance remains enabled; Asset, Leverage, Direction, DCA Deviation and Days Elapsed remain disabled until Edit Settings is selected, including before a Campaign starts.
+- Renamed Balance (USD) to Balance and Trading Direction to Direction, including Setting History.
+- Removed the Simulation History empty-state message; no-history state now renders an empty table body.
+- Account Status: renamed Initial Balance (USD) to Balance, Leverage (x) to Leverage, Max Volume (USD) to Max Volume, and Volume (USD) to Volume.
+- Set Volume and Entry Price numeric spinner increments to 500 in the Position Management form and editable position rows.
+- Replaced the Vietnamese empty-state text with: “No entries yet. Add up to 5 entries to the portfolio.”
+- No trading calculations, position limits, TP rules or persistence keys were changed.
+
+
+## Release v10.4 – Position Management numeric increments
+
+- Corrected Volume and Entry Price spinner constraints in the Position Management form and editable position rows.
+- Both fields now use `min=0` and `step=500`, so spinner increments follow 0 → 500 → 1,000 instead of starting from the previous fractional minimums (0.01 and 0.00000001).
+- New-entry fields initialize at 0; the existing validation still requires positive Volume and Entry Price before an entry can be added.
+- Existing position values, calculations, and stored data are preserved.

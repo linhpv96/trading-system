@@ -2,8 +2,7 @@
 const STORAGE_KEY = 'btc-trading-system-v5';
 const LEGACY_STORAGE_KEYS = ['btc-trading-system-v4', 'btc-trading-system-v3'];
 const SIMULATION_HISTORY_KEY = 'btc-trading-system-entry-simulation-history-v1';
-const TRADING_SETTINGS_HISTORY_KEY = 'btc-trading-system-trading-settings-history-v1';
-const DEFAULT_BALANCE = 1000;
+const DEFAULT_BALANCE = 2000;
 const MARKET_PRICE_KEY = 'btc-trading-system-entry-market-prices-v1';
 const MARKET_PRICE_REFRESH_MS = 30_000;
 const OKX_TICKER_BASES = ['https://openapi.okx.com', 'https://www.okx.com'];
@@ -128,59 +127,6 @@ function readTradingSettings() {
     direction: $('direction').value, dcaPercent: getDcaPercent(), dcaDays: getDcaDays(), asset: $('asset').value
   });
 }
-function loadTradingSettingsHistory() {
-  try {
-    const records = JSON.parse(localStorage.getItem(TRADING_SETTINGS_HISTORY_KEY) || '[]');
-    const latestRecords = Array.isArray(records)
-      ? records.filter(record => normalizeTradingSettings(record)).slice(0, 2)
-      : [];
-    // Enforce the two-record limit for existing browser storage as well.
-    localStorage.setItem(TRADING_SETTINGS_HISTORY_KEY, JSON.stringify(latestRecords));
-    return latestRecords;
-  } catch (_) { return []; }
-}
-let tradingSettingsHistory = loadTradingSettingsHistory();
-function sameTradingSettings(a, b) {
-  const left = normalizeTradingSettings(a), right = normalizeTradingSettings(b);
-  return Boolean(left && right) && ['balance','leverage','direction','dcaPercent','dcaDays','asset'].every(key => left[key] === right[key]);
-}
-function renderTradingSettingsHistory() {
-  const body = $('tradingSettingsHistoryBody');
-  if (!body) return;
-  body.replaceChildren();
-  if (!tradingSettingsHistory.length) {
-    const row = document.createElement('tr');
-    const cell = document.createElement('td');
-    cell.colSpan = 6; cell.className = 'settings-history-empty';
-    cell.textContent = 'No trading settings history yet.'; row.appendChild(cell); body.appendChild(row); return;
-  }
-  tradingSettingsHistory.forEach(record => {
-    const row = document.createElement('tr');
-    const values = [
-      Number(record.balance).toLocaleString('en-US', { maximumFractionDigits: 2 }),
-      record.asset || 'BTC', `${record.leverage}x`, record.direction || 'LONG', `${record.dcaPercent}%`, `${record.dcaDays}`
-    ];
-    values.forEach(value => { const cell = document.createElement('td'); cell.textContent = value; row.appendChild(cell); });
-    body.appendChild(row);
-  });
-}
-function saveTradingSettingsHistory(settings = readTradingSettings(), force = false) {
-  if (!settings) return false;
-  const latest = tradingSettingsHistory[0];
-  if (!force && latest && sameTradingSettings(latest, settings)) return false;
-  const record = { ...settings, updatedAt: new Date().toISOString() };
-  tradingSettingsHistory.unshift(record);
-  tradingSettingsHistory = tradingSettingsHistory.slice(0, 2);
-  try {
-    localStorage.setItem(TRADING_SETTINGS_HISTORY_KEY, JSON.stringify(tradingSettingsHistory));
-    renderTradingSettingsHistory();
-    return true;
-  } catch (error) {
-    tradingSettingsHistory.shift();
-    console.error('Unable to save Trading Setting History:', error);
-    return false;
-  }
-}
 function applyTradingSettings(settings) {
   const normalized = normalizeTradingSettings(settings);
   if (!normalized) return false;
@@ -194,8 +140,10 @@ function applyTradingSettings(settings) {
   return true;
 }
 function setCampaignControls(locked) {
-  const disabled = Boolean(locked) && !tradingSettingsUnlocked;
-  ['balance', 'asset', 'leverage', 'direction', 'dcaPercent', 'dcaDays'].forEach(id => {
+  // Balance is fixed at the campaign default and is never editable.
+  $('balance').disabled = true;
+  const disabled = !tradingSettingsUnlocked;
+  ['asset', 'leverage', 'direction', 'dcaPercent', 'dcaDays'].forEach(id => {
     $(id).disabled = disabled;
   });
   const button = $('settingsButton');
@@ -221,7 +169,6 @@ function toggleTradingSettings() {
       fetchEntryMarketPrice(selectedAsset);
       calculate();
     }
-    saveTradingSettingsHistory(settings, true);
     tradingSettingsUnlocked = false;
   } else {
     tradingSettingsUnlocked = true;
@@ -290,15 +237,6 @@ function renderSimulationHistory() {
     row.appendChild(actionCell);
     body.appendChild(row);
   });
-  if (!simulationHistory.length) {
-    const row = document.createElement('tr');
-    const cell = document.createElement('td');
-    cell.colSpan = 7;
-    cell.className = 'settings-history-empty';
-    cell.textContent = 'No simulation history yet.';
-    row.appendChild(cell);
-    body.appendChild(row);
-  }
 }
 function createSimulationSnapshot() {
   if (!campaign?.accounts?.[1]?.entry || !campaign.accounts[1].date) return null;
@@ -418,9 +356,9 @@ function clearSimulationHistory() {
   localStorage.removeItem(STORAGE_KEY);
   campaign = null;
   tradingSettingsUnlocked = false;
-  const latest = tradingSettingsHistory[0] || { balance: 1000, leverage: 3, direction: 'LONG', dcaPercent: 5, dcaDays: 3, asset: 'BTC' };
-  applyTradingSettings(latest);
-  selectedAsset = latest.asset || 'BTC';
+  const defaults = { balance: DEFAULT_BALANCE, leverage: 3, direction: 'LONG', dcaPercent: 5, dcaDays: 3, asset: 'BTC' };
+  applyTradingSettings(defaults);
+  selectedAsset = defaults.asset;
   $('entry1').value = '';
   setDateInput('date1', dateString(new Date()));
   $('currentPrice').value = Number(marketPrices[selectedAsset]) || '';
@@ -544,7 +482,6 @@ function startCampaign() {
   selectedAsset = campaign.settings.asset;
   tradingSettingsUnlocked = false;
   saveCampaign();
-  saveTradingSettingsHistory();
   setCampaignControls(true);
   calculate();
   saveSimulationHistory();
@@ -556,11 +493,10 @@ function updateDcaSettings() {
   if (campaign && !tradingSettingsUnlocked) return;
   const percent = getDcaPercent(), days = getDcaDays();
   if (percent <= 0 || percent >= 100 || !Number.isInteger(days) || days < 0) return;
-  if (!campaign) { saveTradingSettingsHistory(); calculate(); return; }
+  if (!campaign) { calculate(); return; }
   campaign.settings.dcaPercent = percent;
   campaign.settings.dcaDays = days;
   saveCampaign();
-  saveTradingSettingsHistory();
   calculate();
 }
 function resetCampaign() {
@@ -582,14 +518,12 @@ function resetCampaign() {
     saveCampaign();
   }
   setCampaignControls(Boolean(campaign));
-  saveTradingSettingsHistory();
   calculate();
 }
 
-['balance', 'leverage', 'direction'].forEach(id => {
+['leverage', 'direction'].forEach(id => {
   $(id).addEventListener('input', () => {
-    if (campaign && ['balance', 'leverage', 'direction'].includes(id) && !tradingSettingsUnlocked) return;
-    if (campaign && id === 'balance' && getNumber('balance') > 0) campaign.settings.balance = getNumber('balance');
+    if (campaign && ['leverage', 'direction'].includes(id) && !tradingSettingsUnlocked) return;
     if (campaign && id === 'leverage' && getNumber('leverage') > 0) campaign.settings.leverage = getNumber('leverage');
     if (campaign && id === 'direction') campaign.settings.direction = $('direction').value;
     updateVolume();
@@ -597,13 +531,11 @@ function resetCampaign() {
   });
   $(id).addEventListener('change', () => {
     if (campaign) {
-      if (tradingSettingsUnlocked && id === 'balance' && getNumber('balance') > 0) campaign.settings.balance = getNumber('balance');
       if (tradingSettingsUnlocked && id === 'leverage' && getNumber('leverage') > 0) campaign.settings.leverage = getNumber('leverage');
       if (tradingSettingsUnlocked && id === 'direction') campaign.settings.direction = $('direction').value;
       updateVolume();
       saveCampaign();
     }
-    if (['balance', 'leverage', 'direction'].includes(id)) saveTradingSettingsHistory();
     calculate();
   });
 });
@@ -619,14 +551,12 @@ $('asset').addEventListener('change', () => {
     calculate();
   }
   fetchEntryMarketPrice(selectedAsset);
-  if (!campaign) saveTradingSettingsHistory();
 });
 ['dcaPercent', 'dcaDays'].forEach(id => {
   $(id).addEventListener('change', updateDcaSettings);
   $(id).addEventListener('input', () => { if (!campaign) calculate(); });
 });
 $('datePicker1').addEventListener('change', () => handleDatePickerChange(1));
-$('balance').addEventListener('input', () => clearFieldError('balance'));
 $('leverage').addEventListener('input', () => clearFieldError('leverage'));
 $('entry1').addEventListener('input', () => clearFieldError('entry1'));
 $('clearSimulationHistoryButton').addEventListener('click', clearSimulationHistory);
@@ -752,7 +682,6 @@ async function refreshEntryMarketPrice() {
 loadEntryMarketPriceCache();
 loadCampaign();
 if (campaign) {
-  if (!tradingSettingsHistory.length) saveTradingSettingsHistory(campaign.settings);
   applyTradingSettings(campaign.settings);
   campaign.settings.currentPrice = Number(marketPrices[campaign.settings.asset]) || campaign.settings.currentPrice || 0;
   updateVolume();
@@ -761,17 +690,15 @@ if (campaign) {
   calculate();
   renderSimulationHistory();
 } else {
-  const latestSettings = tradingSettingsHistory[0] || { balance: 2000, leverage: 3, direction: 'LONG', dcaPercent: 5, dcaDays: 3, asset: 'BTC' };
-  applyTradingSettings(latestSettings);
+  const defaultSettings = { balance: DEFAULT_BALANCE, leverage: 3, direction: 'LONG', dcaPercent: 5, dcaDays: 3, asset: 'BTC' };
+  applyTradingSettings(defaultSettings);
   $('asset').value = selectedAsset;
   $('currentPrice').value = marketPrices[selectedAsset] > 0 ? marketPrices[selectedAsset] : '';
   updateEntryMarketPriceUI(selectedAsset);
   setDateInput('date1', dateString(new Date()));
   setCampaignControls(false);
-  if (!tradingSettingsHistory.length) saveTradingSettingsHistory();
   calculate();
   renderSimulationHistory();
 }
-renderTradingSettingsHistory();
 refreshEntryMarketPrice();
 window.setInterval(refreshEntryMarketPrice, MARKET_PRICE_REFRESH_MS);
