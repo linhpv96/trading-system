@@ -1,3 +1,17 @@
+## Release v9.1 – Account Status & Mobile Simulation History
+
+## Release v10.1
+- Entry Management connection success label shortened from `OKX · REST API · polling 30s` to `OKX`, matching Account Status.
+- Simulation History `Use` button changed to blue with a consistent hover state.
+- Improved mobile alignment and sizing of the `Use` action within each history card.
+- No trading calculations, history persistence, or button behavior changed.
+
+- Account Status Market Price keeps its latest successful Updated timestamp when Position Management triggers a UI re-render after Add/Delete; the 30-second REST polling timer continues independently.
+- The successful Market Price connection label is shortened from `OKX · REST API · polling 30s` to `OKX`.
+- Prevented overlapping Account Status REST polling cycles; a new cycle is skipped while the previous cycle is still in progress.
+- Redesigned Entry Management Simulation History on mobile into compact three-column cards: Asset / Direction / Use on the first row, DCA Price / Volume / DCA Date on the second row, and a compact Saved timestamp footer.
+- Desktop Simulation History table layout and existing history data are unchanged.
+
 ## Release v3
 - Sửa lệch thanh navigation của tab 04 bằng cách đồng bộ `body padding` của cả 4 trang.
 - Đồng bộ chiều rộng, chiều cao, vị trí, flex alignment, gap và kích thước từng tab.
@@ -5,7 +19,25 @@
 - Mobile: body padding 9px (có tính safe-area); tab bar min-height 34px; tab height 26px; font-size 10px.
 - Không thay đổi nội dung nghiệp vụ, JavaScript tính toán hoặc LocalStorage keys.
 
+## Market Price Update (REST API polling)
+- Standardized Market Price retrieval on both Entry Management and Account Status to OKX REST ticker API polling every 30 seconds.
+- Removed the Account Status WebSocket connection, heartbeat, reconnect and REST-fallback switching logic.
+- Both tabs use the same BTC/ETH/XAU swap instruments, endpoint fallback order, 12-second request timeout, and `ticker.last` price field.
+- Prevented overlapping polling cycles; Entry Management also deduplicates direct per-asset requests.
+- On API errors, retain the last known price and mark it as stale instead of clearing it.
+- No UI layout, trading calculations, Position Management behavior, or LocalStorage keys were intentionally changed.
+
 # TRADING SYSTEM — Multi-page Application
+
+## Release v8
+- Account Status Market Price now uses a persistent OKX public WebSocket connection for live ticker updates across BTC, ETH and XAU.
+- Added automatic WebSocket reconnection with exponential backoff and heartbeat timeout detection.
+- Retained REST ticker polling as a fallback while the WebSocket is unavailable; overlapping fallback requests are prevented.
+- Preserved connection state and live prices when Position Management re-renders after Add/Delete.
+- Removed the two helper captions above Position Management and Position History.
+- Reordered navigation across all pages: Entry Management, Account Status, Profit Allocation, Trading Rules.
+- Updated page title numbering and made the root index redirect to Entry Management.
+
 
 ## Release v2
 - Gỡ tab `04. Account Status` (module Account Status cũ) khỏi thanh điều hướng chính.

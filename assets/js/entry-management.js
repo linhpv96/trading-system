@@ -14,6 +14,7 @@ let marketPrices = { BTC: 0, ETH: 0, XAU: 0 };
 let marketPriceUpdatedAt = { BTC: null, ETH: null, XAU: null };
 let marketPriceStatuses = Object.fromEntries(ASSETS.map(asset => [asset, { state: 'loading', message: 'Đang kết nối OKX…' }]));
 let marketPriceRequest = null;
+const marketPriceRequests = Object.create(null);
 const $ = id => document.getElementById(id);
 let campaign = null;
 let simulationHistory = [];
@@ -266,14 +267,20 @@ function renderSimulationHistory() {
       [displayDate(record.account1.date), 'DCA Date'],
       [new Date(record.savedAt).toLocaleString('vi-VN'), 'Saved At']
     ];
-    values.forEach(([value, label]) => {
+    const historyCellClasses = [
+      'simulation-history-asset', 'simulation-history-direction', 'simulation-history-price',
+      'simulation-history-volume', 'simulation-history-date', 'simulation-history-saved-at'
+    ];
+    values.forEach(([value, label], index) => {
       const cell = document.createElement('td');
       cell.dataset.label = label;
+      cell.className = historyCellClasses[index];
       cell.textContent = value;
       row.appendChild(cell);
     });
     const actionCell = document.createElement('td');
     actionCell.dataset.label = 'Action';
+    actionCell.className = 'simulation-history-action';
     const useButton = document.createElement('button');
     useButton.type = 'button';
     useButton.className = 'secondary simulation-use-button';
@@ -659,7 +666,7 @@ function updateEntryMarketPriceUI(asset) {
     const activeStatus = marketPriceStatuses[selectedAsset];
     connectionNode.className = `market-price-connection is-${activeStatus.state}`;
     connectionNode.textContent = activeStatus.state === 'success'
-      ? `OKX · ${selectedAsset} đã kết nối`
+      ? 'OKX'
       : activeStatus.message;
   }
   if (updatedFooter) {
@@ -678,7 +685,7 @@ function updateEntryMarketPriceUI(asset) {
     renderSimulationHistory();
   }
 }
-async function fetchEntryMarketPrice(asset) {
+async function fetchEntryMarketPriceOnce(asset) {
   if (!ASSETS.includes(asset)) return;
   const instrument = OKX_INSTRUMENTS[asset];
   let lastError = null;
@@ -714,7 +721,7 @@ async function fetchEntryMarketPrice(asset) {
       lastError = error;
       const reason = error.name === 'AbortError' ? 'OKX phản hồi quá thời gian.' : error.message;
       marketPriceStatuses[asset] = {
-        state: 'error',
+        state: marketPrices[asset] > 0 ? 'stale' : 'error',
         message: marketPrices[asset] > 0 ? `Lỗi cập nhật · giữ giá gần nhất (${reason})` : `Không lấy được giá · ${reason}`
       };
     } finally {
@@ -724,6 +731,14 @@ async function fetchEntryMarketPrice(asset) {
 
   if (lastError) console.warn(`Unable to fetch ${asset} price from OKX.`, lastError);
   updateEntryMarketPriceUI(asset);
+}
+
+function fetchEntryMarketPrice(asset) {
+  if (!ASSETS.includes(asset)) return Promise.resolve();
+  if (marketPriceRequests[asset]) return marketPriceRequests[asset];
+  marketPriceRequests[asset] = fetchEntryMarketPriceOnce(asset)
+    .finally(() => { marketPriceRequests[asset] = null; });
+  return marketPriceRequests[asset];
 }
 
 async function refreshEntryMarketPrice() {

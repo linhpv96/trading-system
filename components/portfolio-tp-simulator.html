@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>04. Account Status | TRADING SYSTEM</title>
+<title>02. Account Status | TRADING SYSTEM</title>
 <link rel="stylesheet" href="../assets/css/common.css">
 <link rel="stylesheet" href="../assets/css/portfolio-tp-simulator.css">
 <script defer src="../assets/js/navigation.js"></script>
@@ -13,10 +13,10 @@
 <div class="container">
 <header><h1>TRADING SYSTEM</h1></header>
 <nav class="page-tabs" aria-label="Main navigation">
-<a href="strategy-rules.html">01. Trading Rules</a>
-<a href="entry-management.html">02. Entry Management</a>
+<a href="entry-management.html">01. Entry Management</a>
+<a href="portfolio-tp-simulator.html">02. Account Status</a>
 <a href="profit-allocation.html">03. Profit Allocation</a>
-<a href="portfolio-tp-simulator.html">04. Account Status</a>
+<a href="strategy-rules.html">04. Trading Rules</a>
 </nav>
 <main id="portfolioApp">
 <section class="section">
@@ -28,7 +28,7 @@
 <div class="summary-grid" id="portfolioSummary"></div>
 </section>
 <section class="section">
-<div class="section-title-row"><h2>Position Management</h2><span class="muted">Tối đa 5 Entries cho toàn Portfolio</span></div>
+<div class="section-title-row"><h2>Position Management</h2></div>
 <form id="positionForm" class="position-form">
 <div class="field"><label for="positionAsset">Asset</label><select id="positionAsset"><option>BTC</option><option>ETH</option><option>XAU</option></select></div>
 <div class="field"><label for="positionDirection">Direction</label><select id="positionDirection"><option>LONG</option><option>SHORT</option></select></div>
@@ -40,7 +40,7 @@
 <div id="positionsBody" class="positions-list"></div>
 </section>
 <section class="section">
-<div class="section-title-row"><h2>Position History</h2><span class="muted">5 vị trí cố định · tự cập nhật theo Position Management</span></div>
+<div class="section-title-row"><h2>Position History</h2></div>
 <div class="table-wrapper">
 <table class="position-history-table">
 <thead><tr><th>Position</th><th>Asset</th><th>Direction</th><th>Volume</th><th>Entry Price</th><th>Last Updated</th></tr></thead>

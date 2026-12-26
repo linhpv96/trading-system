@@ -964,3 +964,152 @@
     text-align: center;
   }
 }
+
+
+/* v9.1: compact, balanced Simulation History cards on phone screens. */
+@media (max-width: 600px) {
+  .page-entry-management .simulation-history-wrapper {
+    overflow: visible;
+  }
+
+  .page-entry-management .simulation-history-table {
+    display: block;
+    width: 100%;
+    min-width: 0 !important;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .page-entry-management .simulation-history-table thead {
+    display: none;
+  }
+
+  .page-entry-management .simulation-history-table tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    width: 100%;
+  }
+
+  .page-entry-management .simulation-history-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "asset direction action"
+      "price volume date"
+      "saved saved saved";
+    align-items: center;
+    gap: 6px 8px;
+    width: 100%;
+    min-width: 0 !important;
+    max-width: 100%;
+    padding: 7px 8px 6px;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    background: #fff;
+    box-sizing: border-box;
+  }
+
+  .page-entry-management .simulation-history-table tbody td {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+    width: auto;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 10.5px;
+    line-height: 1.2;
+    box-sizing: border-box;
+  }
+
+  .page-entry-management .simulation-history-table tbody td::before {
+    content: attr(data-label);
+    color: #64748b;
+    font-size: 8px;
+    line-height: 1.1;
+    font-weight: 700;
+  }
+
+  .page-entry-management .simulation-history-table tbody td:nth-child(1) { grid-area: asset; }
+  .page-entry-management .simulation-history-table tbody td:nth-child(2) { grid-area: direction; }
+  .page-entry-management .simulation-history-table tbody td:nth-child(3) { grid-area: price; }
+  .page-entry-management .simulation-history-table tbody td:nth-child(4) { grid-area: volume; }
+  .page-entry-management .simulation-history-table tbody td:nth-child(5) { grid-area: date; }
+
+  .page-entry-management .simulation-history-table tbody td:nth-child(6) {
+    grid-area: saved;
+    display: block;
+    padding-top: 4px;
+    border-top: 1px solid #eef2f7;
+    color: #64748b !important;
+    font-size: 9px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .page-entry-management .simulation-history-table tbody td:nth-child(6)::before {
+    content: "Saved · ";
+    display: inline;
+    font-size: 9px;
+  }
+
+  .page-entry-management .simulation-history-table tbody td:nth-child(7) {
+    grid-area: action;
+    align-items: flex-end;
+  }
+
+  .page-entry-management .simulation-history-table .simulation-use-button {
+    min-width: 0;
+    min-height: 25px;
+    padding: 3px 9px;
+    font-size: 10px;
+    line-height: 1.1;
+  }
+
+  .page-entry-management .simulation-history-table .settings-history-empty {
+    grid-column: 1 / -1;
+    display: block;
+    padding: 12px 8px !important;
+    text-align: center !important;
+  }
+}
+
+
+/* v10.1: clearer Use action styling and balanced alignment in mobile history cards. */
+.page-entry-management .simulation-history-table .simulation-use-button {
+  background: #2563eb !important;
+  color: #fff !important;
+  border: 1px solid #2563eb;
+  border-radius: 5px;
+  font-weight: 600;
+}
+.page-entry-management .simulation-history-table .simulation-use-button:hover {
+  background: #1d4ed8 !important;
+  border-color: #1d4ed8;
+}
+@media (max-width: 600px) {
+  .page-entry-management .simulation-history-table tbody td:nth-child(7) {
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+  }
+  .page-entry-management .simulation-history-table .simulation-use-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 72px;
+    min-width: 0;
+    min-height: 28px;
+    padding: 4px 8px;
+    line-height: 1;
+    box-sizing: border-box;
+  }
+}

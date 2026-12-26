@@ -8,7 +8,8 @@
   ];
   const MAX_ENTRIES = 5;
   const PRICE_REFRESH_MS = 30_000;
-  const OKX_TICKER_URL = 'https://www.okx.com/api/v5/market/ticker';
+  const OKX_TICKER_BASES = ['https://openapi.okx.com', 'https://www.okx.com'];
+  const OKX_REQUEST_TIMEOUT_MS = 12_000;
   const OKX_INSTRUMENTS = {
     BTC: 'BTC-USDT-SWAP',
     ETH: 'ETH-USDT-SWAP',
@@ -96,6 +97,9 @@
 
   let state = loadState();
   let tpConfigError = false;
+  let marketRefreshInFlight = false;
+  let marketTransportState = 'connecting';
+  let marketTransportMessage = 'Đang tải giá từ OKX REST API…';
   const priceStatuses = Object.fromEntries(ASSETS.map(asset => [asset, { state: 'loading', message: 'Đang kết nối OKX…' }]));
   const persist = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   function historySnapshot(position, slot) {
@@ -157,6 +161,14 @@
     const tpCells = field => state.tpConfigs.map((config, index) =>
       `<td><input data-tp-config="${config.id}" data-tp-field="${field}" aria-label="TP${index + 1} ${field}" type="number" min="${field === 'deviation' ? '0.01' : '0'}" ${field === 'closePercent' ? 'max="100" step="10"' : 'step="any"'} value="${config[field]}"></td>`
     ).join('');
+    const latestMarketUpdate = ASSETS
+      .map(asset => state.assetPriceUpdatedAt[asset])
+      .filter(Boolean)
+      .sort()
+      .pop();
+    const updatedFooter = latestMarketUpdate
+      ? `Updated ${new Date(latestMarketUpdate).toLocaleTimeString('vi-VN')}`
+      : 'Updated —';
     const assetFields = ASSETS.map(asset => {
       const status = priceStatuses[asset];
       const updatedAt = state.assetPriceUpdatedAt[asset]
@@ -189,9 +201,9 @@
         </div>
       </div>
       <div class="config-assets-section">
-        <div class="config-assets-header"><h3 class="config-assets-title">Market Price</h3><span class="market-price-connection is-loading" id="portfolioMarketConnection" role="status">Đang kết nối OKX…</span></div>
+        <div class="config-assets-header"><h3 class="config-assets-title">Market Price</h3><span class="market-price-connection is-${escapeHtml(marketTransportState)}" id="portfolioMarketConnection" role="status">${escapeHtml(marketTransportMessage)}</span></div>
         <div class="config-assets-grid">${assetFields}</div>
-        <div class="market-prices-footer"><span id="portfolioMarketUpdated">Updated —</span></div>
+        <div class="market-prices-footer"><span id="portfolioMarketUpdated">${escapeHtml(updatedFooter)}</span></div>
       </div>`;
   }
 
@@ -357,10 +369,8 @@
     const connectionNode = $('#portfolioMarketConnection');
     const updatedFooter = $('#portfolioMarketUpdated');
     if (connectionNode) {
-      const failed = ASSETS.find(symbol => priceStatuses[symbol].state !== 'success');
-      const connectionState = failed ? priceStatuses[failed].state : 'success';
-      connectionNode.className = `market-price-connection is-${connectionState}`;
-      connectionNode.textContent = failed ? priceStatuses[failed].message : 'Đã kết nối OKX';
+      connectionNode.className = `market-price-connection is-${marketTransportState}`;
+      connectionNode.textContent = marketTransportMessage;
     }
     if (updatedFooter) {
       const latest = ASSETS.map(symbol => state.assetPriceUpdatedAt[symbol]).filter(Boolean).sort().pop();
@@ -370,39 +380,88 @@
 
   async function fetchAssetPrice(asset) {
     const instrument = OKX_INSTRUMENTS[asset];
-    const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 12_000);
-    try {
-      const url = `${OKX_TICKER_URL}?instId=${encodeURIComponent(instrument)}`;
-      const response = await fetch(url, { method: 'GET', cache: 'no-store', signal: controller.signal });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const payload = await response.json();
-      if (payload.code !== '0' || !Array.isArray(payload.data)) {
-        throw new Error(payload.msg || `OKX error ${payload.code || 'unknown'}`);
+    let lastError = null;
+
+    for (const baseUrl of OKX_TICKER_BASES) {
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), OKX_REQUEST_TIMEOUT_MS);
+      try {
+        const url = `${baseUrl}/api/v5/market/ticker?instId=${encodeURIComponent(instrument)}`;
+        const response = await fetch(url, {
+          method: 'GET',
+          mode: 'cors',
+          cache: 'no-store',
+          headers: { Accept: 'application/json' },
+          signal: controller.signal
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status} (${new URL(baseUrl).host})`);
+        const payload = await response.json();
+        if (payload.code !== '0' || !Array.isArray(payload.data)) {
+          throw new Error(payload.msg || `OKX error ${payload.code || 'unknown'}`);
+        }
+        const ticker = payload.data.find(item => item.instId === instrument);
+        const price = Number(ticker?.last);
+        if (!ticker || !Number.isFinite(price) || price <= 0) {
+          throw new Error(`Không có giá hợp lệ cho ${instrument}.`);
+        }
+
+        applyMarketTicker(asset, price, ticker.ts);
+        lastError = null;
+        break;
+      } catch (error) {
+        lastError = error;
+      } finally {
+        window.clearTimeout(timeout);
       }
-      const ticker = payload.data.find(item => item.instId === instrument);
-      const price = Number(ticker?.last);
-      if (!ticker || !Number.isFinite(price) || price <= 0) throw new Error('Không có giá hợp lệ từ OKX.');
-      state.assetPrices[asset] = price;
-      state.assetPriceUpdatedAt[asset] = ticker.ts ? new Date(Number(ticker.ts)).toISOString() : new Date().toISOString();
-      priceStatuses[asset] = { state: 'success', message: 'Đã kết nối OKX' };
-    } catch (error) {
-      const reason = error.name === 'AbortError' ? 'OKX phản hồi quá thời gian.' : error.message;
-      priceStatuses[asset] = {
-        state: 'error',
-        message: currentPrice(asset) > 0 ? `Lỗi cập nhật · giữ giá gần nhất (${reason})` : `Không lấy được giá · ${reason}`
-      };
-      console.warn(`Unable to fetch ${asset} price from OKX.`, error);
-    } finally {
-      window.clearTimeout(timeout);
-      updateMarketPriceUI(asset);
     }
+
+    if (lastError) {
+      const reason = lastError.name === 'AbortError' ? 'OKX phản hồi quá thời gian.' : lastError.message;
+      priceStatuses[asset] = {
+        state: currentPrice(asset) > 0 ? 'stale' : 'error',
+        message: currentPrice(asset) > 0
+          ? `Lỗi cập nhật · giữ giá gần nhất (${reason})`
+          : `Không lấy được giá · ${reason}`
+      };
+      console.warn(`Unable to fetch ${asset} price from OKX.`, lastError);
+    }
+    updateMarketPriceUI(asset);
+  }
+
+  function applyMarketTicker(asset, price, timestamp) {
+    if (!ASSETS.includes(asset) || !Number.isFinite(price) || price <= 0) return;
+    state.assetPrices[asset] = price;
+    state.assetPriceUpdatedAt[asset] = timestamp ? new Date(Number(timestamp)).toISOString() : new Date().toISOString();
+    priceStatuses[asset] = { state: 'success', message: 'Đã kết nối OKX REST API' };
+    updateMarketPriceUI(asset);
   }
 
   async function refreshMarketPrices() {
-    await Promise.all(ASSETS.map(fetchAssetPrice));
-    persist();
-    renderSummary();
+    // Keep one polling cycle in flight; never overlap requests for the same refresh round.
+    if (marketRefreshInFlight) return marketRefreshInFlight;
+    marketTransportState = 'connecting';
+    marketTransportMessage = 'OKX · REST API · đang cập nhật…';
+    ASSETS.forEach(updateMarketPriceUI);
+    marketRefreshInFlight = Promise.all(ASSETS.map(fetchAssetPrice))
+      .then(() => {
+        const hasFreshPrice = ASSETS.some(asset => priceStatuses[asset].state === 'success');
+        const hasAnyPrice = ASSETS.some(asset => currentPrice(asset) > 0);
+        if (hasFreshPrice) {
+          marketTransportState = 'success';
+          marketTransportMessage = 'OKX';
+        } else if (hasAnyPrice) {
+          marketTransportState = 'stale';
+          marketTransportMessage = 'OKX · dữ liệu gần nhất (Stale)';
+        } else {
+          marketTransportState = 'error';
+          marketTransportMessage = 'OKX · không thể lấy dữ liệu';
+        }
+        persist();
+        renderSummary();
+        ASSETS.forEach(updateMarketPriceUI);
+      })
+      .finally(() => { marketRefreshInFlight = null; });
+    return marketRefreshInFlight;
   }
 
   function renderAll() {
@@ -448,6 +507,7 @@
     if (currentPrice(asset) > 0) priceStatuses[asset] = { state: 'stale', message: 'Giá đã lưu · đang cập nhật' };
   });
   renderAll();
+  // Both Entry Management and Account Status use the same OKX REST ticker polling interval.
   refreshMarketPrices();
   window.setInterval(refreshMarketPrices, PRICE_REFRESH_MS);
 })();
