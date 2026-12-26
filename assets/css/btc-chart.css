@@ -1,0 +1,64 @@
+.page-btc-chart .chart-section { min-width: 0; }
+.page-btc-chart .chart-heading { align-items: center; gap: 16px; }
+.page-btc-chart .chart-heading h2 { margin-bottom: 4px; }
+.chart-subtitle { margin: 0; color: var(--muted, #8a8f98); font-size: 13px; }
+.chart-actions { display: flex; align-items: center; gap: 12px; }
+.chart-status { display: inline-flex; align-items: center; gap: 7px; color: var(--muted, #8a8f98); font-size: 12px; white-space: nowrap; }
+.chart-status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #d69e36; }
+.chart-status.is-connected::before { background: #16a36a; }
+.chart-status.is-error::before { background: #dc5656; }
+.chart-meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0 14px; }
+.chart-meta > div { min-width: 0; padding: 11px 13px; border: 1px solid var(--border, #e5e7eb); border-radius: 8px; }
+.chart-meta span { display: block; margin-bottom: 5px; color: var(--muted, #8a8f98); font-size: 11px; }
+.chart-meta strong { display: block; overflow: hidden; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.chart-meta strong.positive { color: #16a36a; }
+.chart-meta strong.negative { color: #dc5656; }
+.chart-stack { display: flex; flex-direction: column; gap: 16px; }
+.chart-panel { min-width: 0; padding: 13px; border: 1px solid var(--border, #e5e7eb); border-radius: 9px; background: var(--surface, #fff); }
+.chart-panel-heading { display: flex; align-items: center; gap: 18px; margin-bottom: 10px; }
+.chart-panel-heading h3 { margin: 0 0 3px; font-size: 15px; font-weight: 650; }
+.chart-panel-heading p { margin: 0; color: var(--muted, #8a8f98); font-size: 11px; }
+.chart-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 11px; margin-left: auto; }
+.ema-legend { display: inline-flex; align-items: center; gap: 5px; color: var(--muted, #667085); font-size: 11px; white-space: nowrap; }
+.ema-legend::before { content: ''; width: 15px; height: 2px; border-radius: 2px; background: currentColor; }
+.ema20 { color: #e39a24; }
+.ema50 { color: #3578d4; }
+.ema100 { color: #159b8a; }
+.ema200 { color: #a855c7; }
+.chart-candle-count { color: var(--muted, #8a8f98); font-size: 11px; white-space: nowrap; }
+.chart-collapse-btn { margin-left: 2px; padding: 5px 9px; font-size: 11px; background: #64748b; }
+.chart-collapse-btn:hover { background: #475569; }
+.chart-panel.is-collapsed { padding-bottom: 9px; }
+.chart-panel.is-collapsed .btc-chart-canvas { display: none; }
+.chart-panel.is-collapsed .chart-panel-heading { margin-bottom: 0; }
+.btc-chart-canvas { width: 100%; height: clamp(190px, 28vw, 320px); min-height: 0; overflow: hidden; border: 1px solid var(--border, #e5e7eb); border-radius: 7px; }
+.chart-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; margin-top: 12px; color: var(--muted, #8a8f98); font-size: 11px; }
+.chart-error { margin-top: 12px; padding: 10px 12px; border: 1px solid rgba(220,86,86,.35); border-radius: 7px; color: #c84b4b; background: rgba(220,86,86,.06); font-size: 13px; }
+@media (max-width: 700px) {
+  .page-btc-chart .chart-heading { align-items: flex-start; flex-direction: column; }
+  .chart-actions { width: 100%; justify-content: space-between; }
+  .chart-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .chart-meta > div { padding: 9px 10px; }
+  .chart-panel { padding: 9px; }
+  .chart-panel-heading { align-items: flex-start; flex-wrap: wrap; gap: 7px 12px; }
+  .chart-legend { order: 3; width: 100%; margin-left: 0; }
+  .chart-candle-count { margin-left: auto; }
+  .chart-collapse-btn { margin-left: auto; }
+  .btc-chart-canvas { height: clamp(180px, 52vw, 260px); min-height: 0; }
+  .chart-footer { flex-direction: column; gap: 4px; }
+}
+
+/* BTC Chart uses the same compact typography and navigation scale as the other tabs. */
+body.page-btc-chart { padding: 14px; }
+body.page-btc-chart h1 { font-size: 21px; }
+body.page-btc-chart .page-tabs { margin: 10px 0 12px; padding: 5px; }
+body.page-btc-chart .page-tabs a { padding: 7px 11px; font-size: 12px; }
+body.page-btc-chart .section { padding: 13px; margin-bottom: 12px; }
+body.page-btc-chart h2 { font-size: 16px; }
+body.page-btc-chart h3 { font-size: 13px; }
+body.page-btc-chart button { font-size: 11px; }
+body.page-btc-chart .chart-panel-heading h3 { font-size: 13px; }
+@media (max-width: 750px) {
+  body.page-btc-chart { padding: 9px; }
+  body.page-btc-chart .section { padding: 11px; }
+}

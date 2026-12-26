@@ -1,3 +1,11 @@
+## Release v2-chart-v2 – Multi-Timeframe BTC Charts
+- Expanded the BTC Chart tab into three synchronized candlestick charts: Daily (1D / 30 days), 4H (7 days), and 1H (3 days).
+- Added EMA 20, EMA 50, and EMA 200 to all charts; Volume is not displayed.
+- Synchronized crosshair positions across the three timeframes using the nearest available candle timestamp.
+- Added OKX WebSocket live candle updates for 1D, 4H, and 1H, with automatic reconnect and heartbeat.
+- Added REST history initialization and a 5-minute REST refresh/reconciliation fallback.
+- Existing trading tabs, calculations, and LocalStorage behavior are unchanged.
+
 ## Release v10.3
 - Entry Management Balance is fixed (disabled) and defaults to 2,000.
 - Removed the Setting History section, its LocalStorage read/write logic, and its related styles.
@@ -332,3 +340,20 @@ BTC-Trading-System/
 - Both fields now use `min=0` and `step=500`, so spinner increments follow 0 → 500 → 1,000 instead of starting from the previous fractional minimums (0.01 and 0.00000001).
 - New-entry fields initialize at 0; the existing validation still requires positive Volume and Entry Price before an entry can be added.
 - Existing position values, calculations, and stored data are preserved.
+
+
+## Release v2-complete – BTC Chart tab
+- Added a standalone `05. BTC Chart` tab without modifying existing Entry Management, Account Status, Profit Allocation or Trading Rules logic.
+- Displays BTC-USDT-SWAP 4H candlesticks and volume for the latest seven days, using confirmed candles only.
+- Loads public market candles from OKX without API credentials and refreshes every 60 seconds; includes manual refresh and connection/error status.
+- Uses TradingView Lightweight Charts from its public CDN. Internet access is required to load the chart library and market data.
+
+
+## Release: BTC Chart refinements
+- Reordered the navigation so 04. BTC Chart precedes 05. Trading Rules.
+- Reordered charts: 1H (2 days), 4H (7 days), Daily (30 days).
+- Added EMA 100 to all three charts.
+- Added per-chart collapse/expand controls and responsive chart heights.
+- Aligned BTC Chart typography and navigation styles with the other tabs.
+- WebSocket remains the live data source; REST polling runs every 5 minutes only while WebSocket is disconnected.
+- REST resynchronization preserves the user's zoom/scroll range after the initial chart load.
