@@ -62,3 +62,32 @@ body.page-btc-chart .chart-panel-heading h3 { font-size: 13px; }
   body.page-btc-chart { padding: 9px; }
   body.page-btc-chart .section { padding: 11px; }
 }
+
+/* Three-market 4H layout. Keep per-market values compact on narrow screens. */
+.chart-meta-global { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.chart-instrument-title { min-width: 155px; }
+.instrument-summary { display: flex; align-items: center; gap: 7px; margin-left: auto; white-space: nowrap; }
+.instrument-summary span { color: var(--muted, #8a8f98); font-size: 10px; }
+.instrument-summary strong { color: var(--text, #344054); font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.instrument-summary strong.positive { color: #16a36a; }
+.instrument-summary strong.negative { color: #dc5656; }
+.chart-note { margin-top: 7px; color: var(--muted, #8a8f98); font-size: 10px; line-height: 1.45; }
+@media (max-width: 700px) {
+  .chart-panel-heading { align-items: center; gap: 7px 9px; }
+  .chart-instrument-title { min-width: 0; flex: 1 1 45%; }
+  .instrument-summary { order: 3; width: 100%; margin-left: 0; gap: 7px; }
+  .chart-candle-count { margin-left: auto; }
+  .chart-collapse-btn { margin-left: 0; }
+  .chart-meta-global { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+
+/* Keep connection metadata, live state, and manual refresh in one aligned row. */
+.chart-meta-global { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; align-items: stretch; }
+.chart-live-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-width: 150px; }
+.chart-live-actions .chart-status { font-size: 12px; }
+.chart-live-actions button { white-space: nowrap; }
+@media (max-width: 700px) {
+  .chart-meta-global { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .chart-live-actions { grid-column: 1 / -1; justify-content: flex-start; min-width: 0; }
+}

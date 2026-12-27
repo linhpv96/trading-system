@@ -357,3 +357,39 @@ BTC-Trading-System/
 - Aligned BTC Chart typography and navigation styles with the other tabs.
 - WebSocket remains the live data source; REST polling runs every 5 minutes only while WebSocket is disconnected.
 - REST resynchronization preserves the user's zoom/scroll range after the initial chart load.
+
+
+## Release: Market Charts v4
+- Replaced the 1H / 4H / Daily chart stack with three 4H charts: BTC-USDT-SWAP, ETH-USDT-SWAP and XAU-USDT-SWAP.
+- All markets use OKX public REST candles for initial/history loading and OKX business WebSocket `candle4H` subscriptions for live updates; REST polling remains a 5-minute fallback while WebSocket is unavailable.
+- Removed EMA legend labels and right-scale last-value labels while retaining EMA 20/50/100/200 overlay lines.
+- Preserved synchronized crosshair, per-chart collapse/expand, manual refresh and 7-day visible range.
+- Each market loads independently; an unavailable instrument does not prevent the other charts from rendering. XAU is the OKX XAU-USDT perpetual contract, not a guaranteed exact proxy for spot XAU/USD.
+- No other tab logic or trading calculations were changed.
+
+
+## v2-chart-v5 – Navigation update
+- Reordered Tabs 03 and 04 so Charts appears before Profit.
+- Renamed the five tabs to Entries, Accounts, Charts, Profit, and Rules.
+- Updated navigation labels consistently across all component pages and page titles.
+
+
+## v6 – Charts UI cleanup
+- Removed the Market Charts heading, subtitle, global source/connection explanatory footer, and XAU contract note from Tab 03.
+- Shortened the visible instrument headings to BTC-USDT, ETH-USDT, and XAU-USDT. OKX instrument IDs in the data layer remain unchanged.
+- Renamed the expanded-state chart control from “Thu gọn” to “Collapse”.
+- No chart data, indicator, WebSocket/REST, or trading logic changed.
+
+
+## v7 – Charts status and controls layout
+- Renamed the expanded chart control to “Expand”; “Collapse” remains the label while a chart is expanded.
+- Shortened the connected WebSocket status from “Live · OKX WebSocket” to “Live”.
+- Moved the Live status and Refresh button into the same metadata row as Data Connection and Last Updated (UTC+7).
+- Kept the metadata row responsive: the action controls occupy a full row on narrow screens.
+- No market-data subscriptions, refresh intervals, chart calculations, or trading logic changed.
+
+
+## v8 Update
+- Tab 03 Charts: removed the Live label beside Refresh.
+- Removed the Last 7 Days and candle-count labels from the charts.
+- Preserved chart logic from v7; status updates safely no-op when the status element is not rendered.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>04. BTC Chart | TRADING SYSTEM</title>
+<title>03. Charts | TRADING SYSTEM</title>
 <link rel="stylesheet" href="../assets/css/common.css">
 <link rel="stylesheet" href="../assets/css/btc-chart.css">
 <script src="https://unpkg.com/lightweight-charts@5.0.8/dist/lightweight-charts.standalone.production.js"></script>
@@ -14,63 +14,47 @@
 <div class="container">
 <header><h1>TRADING SYSTEM</h1></header>
 <nav class="page-tabs" aria-label="Main navigation">
-<a href="entry-management.html">01. Entry Management</a>
-<a href="portfolio-tp-simulator.html">02. Account Status</a>
-<a href="profit-allocation.html">03. Profit Allocation</a>
-<a href="btc-chart.html">04. BTC Chart</a>
-<a href="strategy-rules.html">05. Trading Rules</a>
+<a href="entry-management.html">01. Entries</a>
+<a href="portfolio-tp-simulator.html">02. Accounts</a>
+<a href="btc-chart.html">03. Charts</a>
+<a href="profit-allocation.html">04. Profit</a>
+<a href="strategy-rules.html">05. Rules</a>
 </nav>
 <main id="btcChartApp">
 <section class="section chart-section">
-  <div class="section-title-row chart-heading">
-    <div><h2>BTC-USDT-SWAP</h2><p class="chart-subtitle">Multi-Timeframe Market Charts</p></div>
-    <div class="chart-actions">
-      <span id="chartStatus" class="chart-status" role="status" aria-live="polite">Connecting...</span>
+  <div class="chart-meta chart-meta-global">
+    <div><span>Data Connection</span><strong id="connectionMode">--</strong></div>
+    <div><span>Last Updated (UTC+7)</span><strong id="lastUpdated">--</strong></div>
+    <div class="chart-live-actions">
       <button type="button" class="secondary" id="refreshChart">Refresh</button>
     </div>
   </div>
-  <div class="chart-meta">
-    <div><span>Last Price</span><strong id="lastPrice">--</strong></div>
-    <div><span>24H Change</span><strong id="dayChange">--</strong></div>
-    <div><span>Data Connection</span><strong id="connectionMode">--</strong></div>
-    <div><span>Last Updated (UTC+7)</span><strong id="lastUpdated">--</strong></div>
-  </div>
   <div class="chart-stack">
-    <article class="chart-panel" data-timeframe="1H">
+    <article class="chart-panel" data-instrument="BTC">
       <div class="chart-panel-heading">
-        <div><h3>01. 1H Chart</h3><p>1H · Last 2 Days</p></div>
-        <div class="chart-legend" aria-label="EMA legend">
-          <span class="ema-legend ema20">EMA 20</span><span class="ema-legend ema50">EMA 50</span><span class="ema-legend ema100">EMA 100</span><span class="ema-legend ema200">EMA 200</span>
-        </div>
-        <span class="chart-candle-count" id="count1H">-- candles</span>
-        <button type="button" class="chart-collapse-btn" data-chart-collapse aria-expanded="true">Thu gọn</button>
+        <div class="chart-instrument-title"><h3>01. BTC-USDT</h3><p>Bitcoin · 4H</p></div>
+        <div class="instrument-summary"><span>Last Price</span><strong id="priceBTC">--</strong><span>24H</span><strong id="changeBTC">--</strong></div>
+        <button type="button" class="chart-collapse-btn" data-chart-collapse aria-expanded="true">Collapse</button>
       </div>
-      <div id="chart1H" class="btc-chart-canvas" aria-label="BTC 1-hour candlestick chart, last 2 days"></div>
+      <div id="chartBTC" class="btc-chart-canvas" aria-label="BTC 4-hour candlestick chart"></div>
     </article>
-    <article class="chart-panel" data-timeframe="4H">
+    <article class="chart-panel" data-instrument="ETH">
       <div class="chart-panel-heading">
-        <div><h3>02. 4H Chart</h3><p>4H · Last 7 Days</p></div>
-        <div class="chart-legend" aria-label="EMA legend">
-          <span class="ema-legend ema20">EMA 20</span><span class="ema-legend ema50">EMA 50</span><span class="ema-legend ema100">EMA 100</span><span class="ema-legend ema200">EMA 200</span>
-        </div>
-        <span class="chart-candle-count" id="count4H">-- candles</span>
-        <button type="button" class="chart-collapse-btn" data-chart-collapse aria-expanded="true">Thu gọn</button>
+        <div class="chart-instrument-title"><h3>02. ETH-USDT</h3><p>Ethereum · 4H</p></div>
+        <div class="instrument-summary"><span>Last Price</span><strong id="priceETH">--</strong><span>24H</span><strong id="changeETH">--</strong></div>
+        <button type="button" class="chart-collapse-btn" data-chart-collapse aria-expanded="true">Collapse</button>
       </div>
-      <div id="chart4H" class="btc-chart-canvas" aria-label="BTC 4-hour candlestick chart, last 7 days"></div>
+      <div id="chartETH" class="btc-chart-canvas" aria-label="ETH 4-hour candlestick chart"></div>
     </article>
-    <article class="chart-panel" data-timeframe="1D">
+    <article class="chart-panel" data-instrument="XAU">
       <div class="chart-panel-heading">
-        <div><h3>03. Daily Chart</h3><p>1D · Last 30 Days</p></div>
-        <div class="chart-legend" aria-label="EMA legend">
-          <span class="ema-legend ema20">EMA 20</span><span class="ema-legend ema50">EMA 50</span><span class="ema-legend ema100">EMA 100</span><span class="ema-legend ema200">EMA 200</span>
-        </div>
-        <span class="chart-candle-count" id="count1D">-- candles</span>
-        <button type="button" class="chart-collapse-btn" data-chart-collapse aria-expanded="true">Thu gọn</button>
+        <div class="chart-instrument-title"><h3>03. XAU-USDT</h3><p>Gold · 4H</p></div>
+        <div class="instrument-summary"><span>Last Price</span><strong id="priceXAU">--</strong><span>24H</span><strong id="changeXAU">--</strong></div>
+        <button type="button" class="chart-collapse-btn" data-chart-collapse aria-expanded="true">Collapse</button>
       </div>
-      <div id="chart1D" class="btc-chart-canvas" aria-label="BTC daily candlestick chart, last 30 days"></div>
+      <div id="chartXAU" class="btc-chart-canvas" aria-label="XAU 4-hour candlestick chart"></div>
     </article>
   </div>
-  <div class="chart-footer"><span>Source: OKX Public Market Data · Crosshair synchronized · EMA 20 / 50 / 100 / 200</span><span>WebSocket live · REST fallback every 5 minutes when disconnected</span></div>
   <div id="chartError" class="chart-error" hidden></div>
 </section>
 </main>
